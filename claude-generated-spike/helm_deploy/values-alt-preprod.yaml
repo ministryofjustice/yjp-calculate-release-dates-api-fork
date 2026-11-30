@@ -1,0 +1,56 @@
+---
+# Per environment values which override defaults in calculate-release-dates-api/values.yaml
+
+generic-service:
+  nameOverride: alt-calculate-release-dates-api
+
+  ingress:
+    host: calculate-release-dates-api-alt-preprod.hmpps.service.justice.gov.uk
+    modsecurity_enabled: true
+    modsecurity_snippet: |
+      SecRuleEngine DetectionOnly
+      SecRuleUpdateActionById 949110 "t:none,deny,status:406,logdata:%{SERVER_NAME}"
+      SecRuleUpdateActionById 959100 "t:none,deny,status:406,logdata:%{SERVER_NAME}"
+      SecAction "id:900000,phase:1,nolog,pass,t:none,setvar:tx.paranoia_level=2"
+
+  env:
+    SPRING_PROFILES_ACTIVE: "calculation-params,sds-progression-model-october,ers-zero-alt"
+    APPLICATIONINSIGHTS_CONFIGURATION_FILE: applicationinsights.json
+    HMPPS_AUTH_URL: https://sign-in-preprod.hmpps.service.justice.gov.uk/auth
+    PRISON_API_URL: https://prison-api-preprod.prison.service.justice.gov.uk
+    ADJUSTMENTS_API_URL: https://adjustments-api-preprod.hmpps.service.justice.gov.uk
+    MANAGE-OFFENCES_API_URL: https://manage-offences-api-preprod.hmpps.service.justice.gov.uk
+    NOMIS-SYNC-MAPPING_API_URL: https://nomis-sync-prisoner-mapping-preprod.hmpps.service.justice.gov.uk
+    MANAGE-USERS_API_URL: https://manage-users-api-preprod.hmpps.service.justice.gov.uk
+    ADJUSTMENTS_UI_URL: https://adjust-release-dates-preprod.hmpps.service.justice.gov.uk
+    ERS_ZERO_ENABLED: "true"
+
+  serviceAccountName: calculate-release-dates-api-preprod
+
+  resources:
+    requests:
+      memory: 2G
+    limits:
+      memory: 4G
+
+  namespace_secrets:
+    sqs-bulk-comparison-alt-queue:
+      HMPPS_SQS_QUEUES_BULKCOMPARISON_QUEUE_NAME: "sqs_name"
+    sqs-bulk-comparison-alt-dlq:
+      HMPPS_SQS_QUEUES_BULKCOMPARISON_DLQ_NAME: "sqs_name"
+
+# CloudPlatform AlertManager receiver to route prometheus alerts to slack
+# See https://user-guide.cloud-platform.service.justice.gov.uk/documentation/monitoring-an-app/how-to-create-alarms.html#creating-your-own-custom-alerts
+generic-prometheus-alerts:
+  targetApplication: alt-calculate-release-dates-api
+  businessHoursOnly: true
+  sqsAlertsQueueNames:
+    - "calculate-release-dates-team-preprod-bulk_comparison_alt_queue"
+    - "calculate-release-dates-team-preprod-bulk_comparison_alt_dlq"
+  sqsAlertsOldestThreshold: 2
+  sqsAlertsTotalMessagesThreshold: 1
+  alertSeverityOverride: legacy-replacement-alerts-non-prod
+
+generic-data-analytics-extractor:
+  enabled: false
+  cronJobNameOverride: alt-calculate-release-dates-api

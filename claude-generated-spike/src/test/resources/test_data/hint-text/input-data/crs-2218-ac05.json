@@ -1,0 +1,56 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "A9962EA",
+      "dateOfBirth": "1979-07-01"
+    },
+    "sentences": [
+      {
+        "type": "ExtendedDeterminateSentence",
+        "offence": {
+          "committedAt": "2022-10-01",
+          "offenceCode": "OF61102"
+        },
+        "custodialDuration": {
+          "durationElements": {
+            "YEARS": 3
+          }
+        },
+        "extensionDuration": {
+          "durationElements": {
+            "YEARS": 1
+          }
+        },
+        "sentencedAt": "2022-11-01",
+        "identifier": "7eee9010-1a84-36ee-b28e-978d9b8fc3fd",
+        "caseSequence": 1,
+        "lineSequence": 1
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-10-01",
+          "offenceCode": "TH68023"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 6,
+            "MONTHS": 11
+          }
+        },
+        "sentencedAt": "2022-11-01",
+        "identifier": "22386d4e-cdab-3aab-9b10-73160ec9655a",
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": ["VIOLENT"],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {},
+    "bookingId": 1223164
+  }
+}

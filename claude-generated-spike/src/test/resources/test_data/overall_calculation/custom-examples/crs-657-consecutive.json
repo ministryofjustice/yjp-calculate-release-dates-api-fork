@@ -1,0 +1,65 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2019-01-01"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 10
+          }
+        },
+        "sentencedAt": "2020-10-01",
+        "identifier": "a31d5d02-611f-43b0-8b1a-4b1edc955e7e",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2019-01-01"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 10
+          }
+        },
+        "sentencedAt": "2020-10-01",
+        "consecutiveSentenceUUIDs": [
+          "a31d5d02-611f-43b0-8b1a-4b1edc955e7e"
+        ],
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2020-10-01",
+          "numberOfDays": 20,
+          "fromDate": "2020-09-10",
+          "toDate": "2020-09-30"
+        }
+      ]
+    }
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "calculation-params",
+  "expectedValidationException": "RELEASE_DATE_BEFORE_SENTENCE_DATE"
+}

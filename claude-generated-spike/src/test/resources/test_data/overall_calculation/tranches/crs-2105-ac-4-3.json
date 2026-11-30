@@ -1,0 +1,57 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2018-02-01",
+          "offenceCode": "TH68134"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 1,
+            "MONTHS": 9
+          }
+        },
+        "sentencedAt": "2018-08-09",
+        "identifier": "b71e09b6-3728-3b80-8e86-b1c40d52c812",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "ExtendedDeterminateSentence",
+        "offence": {
+          "committedAt": "2018-01-07"
+        },
+        "custodialDuration": {
+          "durationElements": {
+            "YEARS": 5
+          }
+        },
+        "extensionDuration": {
+          "durationElements": {
+            "YEARS": 2
+          }
+        },
+        "sentencedAt": "2018-08-09",
+        "consecutiveSentenceUUIDs": [
+          "b71e09b6-3728-3b80-8e86-b1c40d52c812"
+        ]
+      }
+    ],
+    "adjustments": {}
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "calculation-params",
+  "assertSds40": true
+}

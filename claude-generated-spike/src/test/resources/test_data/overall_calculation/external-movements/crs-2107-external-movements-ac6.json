@@ -1,0 +1,122 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2020-08-29",
+          "offenceCode": "MD71210"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 3
+          }
+        },
+        "sentencedAt": "2022-02-17",
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_28",
+          "returnToCustodyDate": "2024-08-15"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2020-08-29",
+          "offenceCode": "TH68030"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 14
+          }
+        },
+        "sentencedAt": "2023-08-02",
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_28",
+          "returnToCustodyDate": "2024-08-15"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "RECALL_REMAND": [
+        {
+          "appliesToSentencesFrom": "2022-02-17",
+          "numberOfDays": 8,
+          "fromDate": "2022-02-09",
+          "toDate": "2022-02-16"
+        }
+      ],
+      "UNLAWFULLY_AT_LARGE": [
+        {
+          "appliesToSentencesFrom": "2023-06-12",
+          "numberOfDays": 3,
+          "fromDate": "2023-06-12",
+          "toDate": "2023-06-14"
+        },
+        {
+          "appliesToSentencesFrom": "2024-08-07",
+          "numberOfDays": 8,
+          "fromDate": "2024-08-07",
+          "toDate": "2024-08-14"
+        }
+      ]
+    },
+    "returnToCustodyDate": "2024-08-15",
+    "fixedTermRecallDetails": {
+      "bookingId": 1255289,
+      "returnToCustodyDate": "2024-08-15",
+      "recallLength": 28
+    },
+    "externalMovements": [
+      {
+        "movementDate": "2023-06-10",
+        "movementReason": "ECSL",
+        "direction": "OUT"
+      },
+      {
+        "movementDate": "2023-06-15",
+        "movementReason": "SENTENCE",
+        "direction": "IN"
+      },
+      {
+        "movementDate": "2023-07-12",
+        "movementReason": "ECSL",
+        "direction": "OUT"
+      },
+      {
+        "movementDate": "2023-08-02",
+        "movementReason": "SENTENCE",
+        "direction": "IN"
+      },
+      {
+        "movementDate": "2024-03-02",
+        "movementReason": "CRD",
+        "direction": "OUT"
+      },
+      {
+        "movementDate": "2024-08-15",
+        "movementReason": "SENTENCE",
+        "direction": "IN"
+      }
+    ]
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "calculation-params"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "type": "SLED",
+    "date": "2029-07-06",
+    "hints": [
+      "SLED from a previous period of custody"
+    ]
+  },
+  {
+    "type": "CRD",
+    "date": "2025-11-29",
+    "hints": [
+      "40% date has been applied"
+    ]
+  },
+  {
+    "type": "HDCED",
+    "date": "2025-06-03",
+    "hints": []
+  },
+  {
+    "type": "ESED",
+    "date": "2029-07-06",
+    "hints": []
+  }
+]

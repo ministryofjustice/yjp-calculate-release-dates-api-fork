@@ -1,0 +1,71 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2019-09-19"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 876
+          }
+        },
+        "sentencedAt": "2020-01-03",
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_28",
+          "returnToCustodyDate": "2022-01-07"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2021-11-29"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 876
+          }
+        },
+        "sentencedAt": "2022-02-03",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "RECALL_REMAND": [
+        {
+          "appliesToSentencesFrom": "2020-01-03",
+          "numberOfDays": 3
+        }
+      ],
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2022-02-03",
+          "numberOfDays": 1,
+          "fromDate": "2022-01-06",
+          "toDate": "2022-01-06"
+        }
+      ]
+    },
+    "returnToCustodyDate": "2022-01-07"
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "sds-50"
+}

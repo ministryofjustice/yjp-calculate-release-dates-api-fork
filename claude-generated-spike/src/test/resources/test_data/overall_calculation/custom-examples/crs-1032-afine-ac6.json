@@ -1,0 +1,41 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "AFineSentence",
+        "offence": {
+          "committedAt": "2022-08-01"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 36
+          }
+        },
+        "sentencedAt": "2022-08-02",
+        "fineAmount": 2E+3
+      },
+      {
+        "type": "AFineSentence",
+        "offence": {
+          "committedAt": "2022-08-01"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 32
+          }
+        },
+        "sentencedAt": "2022-08-02",
+        "fineAmount": 1.5E+3
+      }
+    ],
+    "adjustments": {}
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "sds-50"
+}

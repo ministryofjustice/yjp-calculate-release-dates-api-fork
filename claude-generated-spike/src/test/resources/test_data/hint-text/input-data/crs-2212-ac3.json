@@ -1,0 +1,66 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "ExtendedDeterminateSentence",
+        "offence": {
+          "committedAt": "2021-01-19"
+        },
+        "custodialDuration": {
+          "durationElements": {
+            "YEARS": 4
+          }
+        },
+        "extensionDuration": {
+          "durationElements": {
+            "YEARS": 2
+          }
+        },
+        "sentencedAt": "2021-04-19",
+        "identifier": "7eee9010-1a84-36ee-b28e-978d9b8fc3fd",
+        "caseSequence": 1,
+        "lineSequence": 1
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-06-10"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 2
+          }
+        },
+        "sentencedAt": "2023-09-10",
+        "identifier": "e27fd5a3-0236-39fd-87ee-c6924c548b81",
+        "consecutiveSentenceUUIDs": [
+          "7eee9010-1a84-36ee-b28e-978d9b8fc3fd"
+        ],
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "caseReference": "T20230622",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "UNLAWFULLY_AT_LARGE": [
+        {
+          "appliesToSentencesFrom": "2024-10-22",
+          "numberOfDays": 15,
+          "fromDate": "2024-10-22",
+          "toDate": "2024-11-05"
+        }
+      ]
+    },
+    "bookingId": 3959075
+  }
+}

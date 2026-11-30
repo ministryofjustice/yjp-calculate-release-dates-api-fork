@@ -1,0 +1,46 @@
+#
+# The "-dev" profile is for running the API service locally against pre-existing
+# docker containers that are listening on known port numbers for hmpps-auth (8090) and
+# a postgres database (5432).
+#
+
+# Most values are inherited from - application.yml - except the following:
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${hmpps.auth.url}/.well-known/jwks.json
+      client:
+        provider:
+          hmpps-auth:
+            token-uri: ${hmpps.auth.url}/oauth/token
+
+  jpa:
+    show-sql: true
+
+# Container-provider local auth server
+hmpps:
+  auth:
+    url: http://localhost:8090/auth
+
+# Container-provider local prison-api
+prison:
+  api:
+    url: http://localhost:8080
+
+#TODO: Add local docker compose support for Adjustments container
+adjustments:
+  api:
+    url: http://localhost:8081
+
+#TODO: Add local docker compose support for Manage Offences container
+manage-offences:
+  api:
+    url: https://manage-offences-api-dev.hmpps.service.justice.gov.uk
+
+system:
+  client:
+    id: calculate-release-dates-admin
+    secret: client_secret

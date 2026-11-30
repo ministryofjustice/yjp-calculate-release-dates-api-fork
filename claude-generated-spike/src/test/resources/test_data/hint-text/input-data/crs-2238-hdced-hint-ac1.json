@@ -1,0 +1,166 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-10-05"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 4
+          }
+        },
+        "sentencedAt": "2024-05-10",
+        "identifier": "bb51ab69-8fd8-3279-af4c-34a4f4a398f3",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "caseReference": "07NZ1536322",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-10-05"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 4
+          }
+        },
+        "sentencedAt": "2024-05-10",
+        "identifier": "bb51ab69-8fd8-3279-af4c-34a4f4a398f3",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "caseReference": "07NZ1536322",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-01-17"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 2
+          }
+        },
+        "sentencedAt": "2024-06-25",
+        "identifier": "424f2b1c-67a9-3fd5-81b4-73f145700001",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "caseReference": "07NZ0566524",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-01-21"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 2
+          }
+        },
+        "sentencedAt": "2024-06-25",
+        "identifier": "424f2b1c-67a9-3fd5-81b4-73f145700001",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "caseReference": "07NZ0566524",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-03-17"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 2
+          }
+        },
+        "sentencedAt": "2024-06-25",
+        "identifier": "424f2b1c-67a9-3fd5-81b4-73f145700001",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "caseReference": "07NZ0566524",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-01-18"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 2
+          }
+        },
+        "sentencedAt": "2024-06-25",
+        "identifier": "424f2b1c-67a9-3fd5-81b4-73f145700001",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "caseReference": "07NZ0566524",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-12-14"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 8
+          }
+        },
+        "sentencedAt": "2024-08-05",
+        "identifier": "c53c5ec9-0615-3561-b38f-6049027ca888",
+        "caseSequence": 3,
+        "lineSequence": 3,
+        "caseReference": "072400098250",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {},
+    "bookingId": 2926156
+  }
+}

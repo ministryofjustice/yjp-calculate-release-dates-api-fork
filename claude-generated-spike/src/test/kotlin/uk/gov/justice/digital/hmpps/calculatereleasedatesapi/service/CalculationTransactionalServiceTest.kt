@@ -1,0 +1,786 @@
+package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service
+
+import com.fasterxml.jackson.databind.JsonNode
+import io.hypersistence.utils.hibernate.type.json.internal.JacksonUtil
+import jakarta.persistence.EntityNotFoundException
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.fail
+import org.junit.jupiter.api.Assertions.assertDoesNotThrow
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.Captor
+import org.mockito.Mockito
+import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.any
+import org.mockito.kotlin.doNothing
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.TestUtil
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.adjustmentsapi.model.AdjustmentDto
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.config.FeatureToggles
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.entity.ApprovedDatesSubmission
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.entity.CalculationOutcome
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.entity.CalculationOutcomeHistoricSledOverride
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.entity.CalculationReason
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.entity.CalculationRequest
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.entity.CalculationRequestUserInput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.CalculationStatus.CONFIRMED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.CalculationStatus.PRELIMINARY
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.APD
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.CRD
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.ERSED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.ESED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.HDCAD
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.HDCED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.ROTL
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.SED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType.SLED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.exceptions.CalculationDataHasChangedError
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.exceptions.CouldNotSaveDatesToNomisException
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.exceptions.PreconditionFailedException
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.integration.TestBuildPropertiesConfiguration.Companion.TEST_BUILD_PROPERTIES
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustments
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AdjustmentsSourceData
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Booking
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculatedReleaseDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationFragments
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationOutput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationReasonDto
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationResult
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Duration
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.ExternalSentenceId
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.ManuallyEnteredDate
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offender
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.PreviouslyRecordedSLED
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SDSReleaseArrangements
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SentenceAndOffenceWithReleaseArrangements
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.StandardDeterminateSentence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SubmitCalculationRequest
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SubmittedDate
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.CalculationSourceData
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.OffenderKeyDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.OffenderOffence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.PrisonerDetails
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.SentenceCalculationType
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.SentenceTerms
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.UpdateOffenderDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.ApprovedDatesSubmissionRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.CalculationOutcomeHistoricOverrideRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.CalculationOutcomeRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.CalculationReasonRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.CalculationRequestRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.OperativeSentenceEnvelopeRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.SecondCheckRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.repository.TrancheOutcomeRepository
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.service.ValidationService
+import java.time.LocalDate
+import java.time.Period
+import java.time.temporal.ChronoUnit.DAYS
+import java.time.temporal.ChronoUnit.MONTHS
+import java.time.temporal.ChronoUnit.WEEKS
+import java.time.temporal.ChronoUnit.YEARS
+import java.util.Optional
+import java.util.UUID
+
+@ExtendWith(MockitoExtension::class)
+class CalculationTransactionalServiceTest {
+  private val calculationRequestRepository = mock<CalculationRequestRepository>()
+  private val calculationOutcomeRepository = mock<CalculationOutcomeRepository>()
+  private val calculationReasonRepository = mock<CalculationReasonRepository>()
+  private val calculationOutcomeHistoricOverrideRepository = mock<CalculationOutcomeHistoricOverrideRepository>()
+  private val prisonService = mock<PrisonService>()
+  private val calculationSourceDataService = mock<CalculationSourceDataService>()
+  private val eventService = mock<EventService>()
+  private val bookingService = mock<BookingService>()
+  private val validationService = mock<ValidationService>()
+  private val serviceUserService = mock<ServiceUserService>()
+  private val approvedDatesSubmissionRepository = mock<ApprovedDatesSubmissionRepository>()
+  private val nomisCommentService = mock<NomisCommentService>()
+  private val bankHolidayService = mock<BankHolidayService>()
+  private val trancheOutcomeRepository = mock<TrancheOutcomeRepository>()
+  private val secondCheckRepository = mock<SecondCheckRepository>()
+  private val calculationConfirmationService = CalculationConfirmationService(
+    calculationRequestRepository,
+    serviceUserService,
+    nomisCommentService,
+    prisonService,
+    eventService,
+    approvedDatesSubmissionRepository,
+  )
+  private val sourceDataMapper = mock<SourceDataMapper>()
+  private val calculationService = mock<CalculationService>()
+  private val sentenceLevelDatesService = mock<SentenceLevelDatesService>()
+  private val operativeSentenceEnvelopeRepository = mock<OperativeSentenceEnvelopeRepository>()
+  private val calculationTransactionalService = CalculationTransactionalService(
+    calculationRequestRepository,
+    calculationOutcomeRepository,
+    calculationReasonRepository,
+    calculationOutcomeHistoricOverrideRepository,
+    TestUtil.objectMapper(),
+    calculationSourceDataService,
+    sourceDataMapper,
+    calculationService,
+    bookingService,
+    validationService,
+    serviceUserService,
+    calculationConfirmationService,
+    TEST_BUILD_PROPERTIES,
+    trancheOutcomeRepository,
+    FeatureToggles(),
+    sentenceLevelDatesService,
+    operativeSentenceEnvelopeRepository,
+    secondCheckRepository,
+  )
+
+  private val fakeSourceData = CalculationSourceData(
+    emptyList(),
+    PrisonerDetails(offenderNo = "", bookingId = 1, dateOfBirth = LocalDate.of(1, 2, 3)),
+    AdjustmentsSourceData(adjustmentsApiData = emptyList()),
+    listOf(),
+    null,
+  )
+
+  @Captor
+  lateinit var updatedOffenderDatesArgumentCaptor: ArgumentCaptor<UpdateOffenderDates>
+
+  @Test
+  fun `Test fetching calculation results by requestId`() {
+    whenever(calculationRequestRepository.findById(CALCULATION_REQUEST_ID)).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES,
+      ),
+    )
+
+    val calculationRequestionToCalculationResults = calculationTransactionalService.findCalculationRequestAndResults(CALCULATION_REQUEST_ID)
+
+    assertEquals(
+      calculationRequestionToCalculationResults,
+      CALCULATION_REQUEST_WITH_OUTCOMES to BOOKING_CALCULATION,
+    )
+  }
+
+  @Test
+  fun `Test validation of a confirm calculation request fails if the booking data has changed since the PRELIM calc`() {
+    whenever(
+      calculationRequestRepository.findByIdAndCalculationStatus(
+        CALCULATION_REQUEST_ID,
+        PRELIMINARY.name,
+      ),
+    ).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES,
+      ),
+    )
+    whenever(
+      calculationSourceDataService.getCalculationSourceData(
+        CALCULATION_REQUEST_WITH_OUTCOMES.prisonerId,
+        SourceDataLookupOptions.default(),
+      ),
+    ).thenReturn(
+      fakeSourceData,
+    )
+    whenever(bookingService.getBooking(fakeSourceData)).thenReturn(BOOKING)
+
+    val exception = assertThrows<PreconditionFailedException> {
+      calculationTransactionalService.validateAndConfirmCalculation(
+        CALCULATION_REQUEST_ID,
+        SubmitCalculationRequest(calculationFragments = CalculationFragments(""), approvedDates = null),
+      )
+    }
+    assertThat(exception)
+      .isInstanceOf(PreconditionFailedException::class.java)
+      .withFailMessage("The booking data used for the preliminary calculation has changed")
+  }
+
+  @Test
+  fun `Test validation of a confirm calculation request fails if there is no PRELIM calc`() {
+    whenever(
+      calculationRequestRepository.findByIdAndCalculationStatus(
+        CALCULATION_REQUEST_ID,
+        PRELIMINARY.name,
+      ),
+    ).thenReturn(Optional.empty())
+    whenever(
+      calculationSourceDataService.getCalculationSourceData(
+        CALCULATION_REQUEST_WITH_OUTCOMES.prisonerId,
+        SourceDataLookupOptions.default(),
+      ),
+    ).thenReturn(
+      fakeSourceData,
+    )
+    whenever(bookingService.getBooking(fakeSourceData)).thenReturn(BOOKING)
+
+    val exception = assertThrows<EntityNotFoundException> {
+      calculationTransactionalService.validateAndConfirmCalculation(
+        CALCULATION_REQUEST_ID,
+        SubmitCalculationRequest(calculationFragments = CalculationFragments(""), approvedDates = null),
+      )
+    }
+    assertThat(exception)
+      .isInstanceOf(EntityNotFoundException::class.java)
+      .withFailMessage("No preliminary calculation exists for calculationRequestId $CALCULATION_REQUEST_ID")
+  }
+
+  @Test
+  fun `Test second check is confirmed on a success path`() {
+    whenever(calculationRequestRepository.findById(CALCULATION_REQUEST_ID)).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES,
+      ),
+    )
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+
+    assertDoesNotThrow {
+      calculationTransactionalService.confirmSecondCheck(
+        CALCULATION_REQUEST_ID,
+      )
+    }
+  }
+
+  @Test
+  fun `Test validation succeeds if the PRELIMINARY calculation matches the one being confirmed`() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(calculationRequestRepository.findByIdAndCalculationStatus(CALCULATION_REQUEST_ID, PRELIMINARY.name))
+      .thenReturn(Optional.of(CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA)))
+    whenever(
+      calculationSourceDataService.getCalculationSourceData(
+        CALCULATION_REQUEST_WITH_OUTCOMES.prisonerId,
+        SourceDataLookupOptions.default(),
+      ),
+    ).thenReturn(
+      fakeSourceData,
+    )
+    whenever(bookingService.getBooking(fakeSourceData)).thenReturn(BOOKING)
+    whenever(calculationRequestRepository.save(any<CalculationRequest>())).thenReturn(CALCULATION_REQUEST_WITH_OUTCOMES)
+    whenever(calculationRequestRepository.findById(CALCULATION_REQUEST_ID)).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES,
+      ),
+    )
+    whenever(calculationService.calculateReleaseDates(any(), any(), any())).thenReturn(CALCULATION_OUTPUT)
+
+    assertDoesNotThrow {
+      calculationTransactionalService.validateAndConfirmCalculation(
+        CALCULATION_REQUEST_ID,
+        SubmitCalculationRequest(calculationFragments = CalculationFragments(""), approvedDates = null),
+      )
+    }
+  }
+
+  @Test
+  fun `Test that write to NOMIS and publishing event succeeds`() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(
+      calculationRequestRepository.findById(
+        CALCULATION_REQUEST_ID,
+      ),
+    ).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA),
+      ),
+    )
+    whenever(nomisCommentService.getNomisComment(any(), any())).thenReturn("The NOMIS Reason")
+
+    calculationConfirmationService.writeToNomisAndPublishEvent(
+      PRISONER_ID,
+      BOOKING.copy(sentences = listOf(StandardSENTENCE.copy(duration = ZERO_DURATION))),
+      BOOKING_CALCULATION.copy(
+        dates = mutableMapOf(
+          CRD to CALCULATION_OUTCOME_CRD.outcomeDate!!,
+          SED to THIRD_FEB_2021,
+          ERSED to FIFTH_APRIL_2021,
+          ESED to ESED_DATE,
+        ),
+        effectiveSentenceLength = Period.of(6, 2, 3),
+      ),
+      emptyList(),
+    )
+
+    verify(prisonService).postReleaseDates(
+      BOOKING_ID,
+      UPDATE_OFFENDER_DATES.copy(
+        keyDates = OffenderKeyDates(
+          conditionalReleaseDate = THIRD_FEB_2021,
+          sentenceExpiryDate = THIRD_FEB_2021,
+          earlyRemovalSchemeEligibilityDate = FIFTH_APRIL_2021,
+          effectiveSentenceEndDate = ESED_DATE,
+          sentenceLength = "06/02/03",
+        ),
+        comment = "The NOMIS Reason",
+        reason = "UPDATE",
+      ),
+    )
+    verify(eventService).publishReleaseDatesChangedEvent(PRISONER_ID)
+  }
+
+  @Test
+  fun `Test that exception with correct message is thrown if write to NOMIS fails `() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+
+    whenever(
+      calculationRequestRepository.findById(
+        CALCULATION_REQUEST_ID,
+      ),
+    ).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA),
+      ),
+    )
+    whenever(
+      prisonService.postReleaseDates(any(), any()),
+    ).thenThrow(EntityNotFoundException("test ex"))
+
+    val exception = assertThrows<CouldNotSaveDatesToNomisException> {
+      calculationConfirmationService.writeToNomisAndPublishEvent(
+        PRISONER_ID,
+        BOOKING,
+        BOOKING_CALCULATION,
+        emptyList(),
+      )
+    }
+
+    assertThat(exception)
+      .isInstanceOf(CouldNotSaveDatesToNomisException::class.java)
+      .withFailMessage(
+        "Writing release dates to NOMIS failed for prisonerId $PRISONER_ID " +
+          "and bookingId $BOOKING_ID",
+      )
+  }
+
+  @Test
+  fun `Test that if the publishing of an event fails the exception is handled and not propagated`() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(
+      calculationRequestRepository.findById(
+        CALCULATION_REQUEST_ID,
+      ),
+    ).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA),
+      ),
+    )
+    whenever(
+      eventService.publishReleaseDatesChangedEvent(PRISONER_ID),
+    ).thenThrow(EntityNotFoundException("test ex"))
+
+    try {
+      calculationConfirmationService.writeToNomisAndPublishEvent(
+        PRISONER_ID,
+        BOOKING,
+        BOOKING_CALCULATION,
+        emptyList(),
+      )
+    } catch (_: Exception) {
+      fail("Exception was thrown!")
+    }
+  }
+
+  @Test
+  fun `Calculation with historic SLED should write the historic SLED override`() {
+    val requestAndOutcomes = CALCULATION_REQUEST_WITH_OUTCOMES.copy(
+      calculationOutcomes = CALCULATION_REQUEST_WITH_OUTCOMES.calculationOutcomes.plus(
+        CALCULATION_OUTCOME_SLED,
+      ),
+      calculationRequestUserInput = CalculationRequestUserInput(usePreviouslyRecordedSLEDIfFound = true),
+    )
+    val calculationTransactionalService = calculationTransactionalService
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(calculationRequestRepository.findByIdAndCalculationStatus(any(), any()))
+      .thenReturn(Optional.of(CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA, calculationRequestUserInput = CalculationRequestUserInput(usePreviouslyRecordedSLEDIfFound = true))))
+    whenever(
+      calculationSourceDataService.getCalculationSourceData(
+        CALCULATION_REQUEST_WITH_OUTCOMES.prisonerId,
+        SourceDataLookupOptions.default(),
+      ),
+    ).thenReturn(
+      fakeSourceData,
+    )
+    whenever(calculationRequestRepository.findById(any())).thenReturn(
+      Optional.of(requestAndOutcomes),
+    )
+    whenever(bookingService.getBooking(fakeSourceData)).thenReturn(BOOKING)
+    whenever(calculationRequestRepository.save(any<CalculationRequest>())).thenReturn(CALCULATION_REQUEST_WITH_OUTCOMES)
+    whenever(calculationRequestRepository.findById(CALCULATION_REQUEST_ID)).thenReturn(Optional.of(requestAndOutcomes))
+    whenever(nomisCommentService.getNomisComment(any(), any())).thenReturn("The NOMIS Reason")
+
+    whenever(nomisCommentService.getNomisComment(any(), any())).thenReturn("The NOMIS Reason")
+    val submission = ApprovedDatesSubmission(
+      calculationRequest = CALCULATION_REQUEST,
+      prisonerId = PRISONER_ID,
+      bookingId = BOOKING_ID,
+      submittedByUsername = USERNAME,
+    )
+    whenever(approvedDatesSubmissionRepository.save(any<ApprovedDatesSubmission>())).thenReturn(submission)
+    val usedPreviouslyRecordedSLED = PreviouslyRecordedSLED(
+      previouslyRecordedSLEDDate = FIFTH_APRIL_2021,
+      calculatedDate = THIRD_FEB_2021,
+      previouslyRecordedSLEDCalculationRequestId = 99999,
+    )
+    val calculationOutput = CALCULATION_OUTPUT.copy(
+      calculationResult = CALCULATION_OUTPUT.calculationResult.copy(
+        usedPreviouslyRecordedSLED = usedPreviouslyRecordedSLED,
+      ),
+    )
+    whenever(calculationService.calculateReleaseDates(any(), any(), any())).thenReturn(calculationOutput)
+    val calculatedReleaseDates = calculationTransactionalService.validateAndConfirmCalculation(
+      CALCULATION_REQUEST_ID,
+      SubmitCalculationRequest(
+        calculationFragments = CalculationFragments(""),
+        approvedDates = emptyList(),
+      ),
+    )
+    assertThat(calculatedReleaseDates.getOrNull()!!.usedPreviouslyRecordedSLED).isEqualTo(usedPreviouslyRecordedSLED)
+    verify(calculationOutcomeHistoricOverrideRepository).save(
+      CalculationOutcomeHistoricSledOverride(
+        calculationRequestId = CALCULATION_REQUEST_ID,
+        calculationOutcomeDate = THIRD_FEB_2021,
+        historicCalculationRequestId = 99999,
+        historicCalculationOutcomeDate = FIFTH_APRIL_2021,
+      ),
+    )
+  }
+
+  @Test
+  fun `Test that if approved dates are submitted then they get submitted to the database`() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(calculationRequestRepository.findByIdAndCalculationStatus(CALCULATION_REQUEST_ID, PRELIMINARY.name))
+      .thenReturn(Optional.of(CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA)))
+    whenever(calculationSourceDataService.getCalculationSourceData(CALCULATION_REQUEST_WITH_OUTCOMES.prisonerId, SourceDataLookupOptions.default())).thenReturn(
+      fakeSourceData,
+    )
+    whenever(bookingService.getBooking(fakeSourceData)).thenReturn(BOOKING)
+    whenever(calculationRequestRepository.save(any<CalculationRequest>())).thenReturn(CALCULATION_REQUEST_WITH_OUTCOMES)
+    whenever(calculationRequestRepository.findById(CALCULATION_REQUEST_ID)).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES,
+      ),
+    )
+    whenever(nomisCommentService.getNomisComment(any(), any())).thenReturn("The NOMIS Reason")
+    val submission = ApprovedDatesSubmission(
+      calculationRequest = CALCULATION_REQUEST,
+      prisonerId = PRISONER_ID,
+      bookingId = BOOKING_ID,
+      submittedByUsername = USERNAME,
+    )
+    whenever(approvedDatesSubmissionRepository.save(any<ApprovedDatesSubmission>())).thenReturn(submission)
+    whenever(calculationService.calculateReleaseDates(any(), any(), any())).thenReturn(CALCULATION_OUTPUT)
+    calculationTransactionalService.validateAndConfirmCalculation(
+      CALCULATION_REQUEST_ID,
+      SubmitCalculationRequest(
+        calculationFragments = CalculationFragments(""),
+        approvedDates = listOf(
+          ManuallyEnteredDate(ROTL, SubmittedDate(1, 1, 2020)),
+          ManuallyEnteredDate(APD, SubmittedDate(1, 2, 2020)),
+          ManuallyEnteredDate(HDCAD, SubmittedDate(1, 3, 2020)),
+        ),
+      ),
+    )
+
+    updatedOffenderDatesArgumentCaptor.apply {
+      verify(prisonService).postReleaseDates(eq(BOOKING.bookingId), capture(this))
+    }
+
+    assertEquals("The NOMIS Reason", updatedOffenderDatesArgumentCaptor.value.comment)
+
+    verify(approvedDatesSubmissionRepository).save(eq(submission))
+  }
+
+  @Test
+  fun `Test that if dates are in approved dates they are used instead of the calculation`() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(
+      calculationRequestRepository.findById(
+        CALCULATION_REQUEST_ID,
+      ),
+    ).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA),
+      ),
+    )
+    calculationConfirmationService.writeToNomisAndPublishEvent(
+      PRISONER_ID,
+      BOOKING.copy(sentences = listOf(StandardSENTENCE.copy(duration = ZERO_DURATION))),
+      BOOKING_CALCULATION.copy(
+        dates = mutableMapOf(
+          CRD to CALCULATION_OUTCOME_CRD.outcomeDate!!,
+          SED to THIRD_FEB_2021,
+          ERSED to FIFTH_APRIL_2021,
+          ESED to ESED_DATE,
+        ),
+        effectiveSentenceLength = Period.of(6, 2, 3),
+      ),
+      listOf(
+        ManuallyEnteredDate(ROTL, SubmittedDate(1, 1, 2020)),
+        ManuallyEnteredDate(APD, SubmittedDate(1, 2, 2020)),
+        ManuallyEnteredDate(HDCAD, SubmittedDate(1, 3, 2020)),
+      ),
+    )
+    doNothing().`when`(prisonService).postReleaseDates(any(), any())
+    updatedOffenderDatesArgumentCaptor.apply {
+      verify(prisonService).postReleaseDates(eq(BOOKING.bookingId), capture(this))
+    }
+//    verify(prisonService).postReleaseDates(eq(BOOKING.bookingId), updatedOffenderDatesArgumentCaptor.capture())
+    val submittedDates = updatedOffenderDatesArgumentCaptor.value.keyDates
+    assertThat(submittedDates.releaseOnTemporaryLicenceDate).isEqualTo("2020-01-01")
+    assertThat(submittedDates.approvedParoleDate).isEqualTo("2020-02-01")
+    assertThat(submittedDates.homeDetentionCurfewApprovedDate).isEqualTo("2020-03-01")
+  }
+
+  @Test
+  fun `Test that the specialist support comment is written to NOMIS`() {
+    whenever(serviceUserService.getUsername()).thenReturn(USERNAME)
+    whenever(
+      calculationRequestRepository.findById(
+        CALCULATION_REQUEST_ID,
+      ),
+    ).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES.copy(inputData = INPUT_DATA),
+      ),
+    )
+    whenever(nomisCommentService.getNomisComment(any(), any())).thenReturn("The NOMIS Reason")
+
+    calculationConfirmationService.writeToNomisAndPublishEvent(
+      PRISONER_ID,
+      BOOKING.copy(sentences = listOf(StandardSENTENCE.copy(duration = ZERO_DURATION))),
+      BOOKING_CALCULATION.copy(
+        dates = mutableMapOf(
+          CRD to CALCULATION_OUTCOME_CRD.outcomeDate!!,
+          SED to THIRD_FEB_2021,
+          ERSED to FIFTH_APRIL_2021,
+          ESED to ESED_DATE,
+        ),
+        effectiveSentenceLength = Period.of(6, 2, 3),
+      ),
+      emptyList(),
+    )
+
+    verify(prisonService).postReleaseDates(
+      BOOKING_ID,
+      UPDATE_OFFENDER_DATES.copy(
+        keyDates = OffenderKeyDates(
+          conditionalReleaseDate = THIRD_FEB_2021,
+          sentenceExpiryDate = THIRD_FEB_2021,
+          earlyRemovalSchemeEligibilityDate = FIFTH_APRIL_2021,
+          effectiveSentenceEndDate = ESED_DATE,
+          sentenceLength = "06/02/03",
+        ),
+        comment = "The NOMIS Reason",
+        reason = "UPDATE",
+      ),
+    )
+    verify(eventService).publishReleaseDatesChangedEvent(PRISONER_ID)
+  }
+
+  @Test
+  fun `If the NOMIS data has changed and checkForChange is true, throw exception`() {
+    whenever(calculationRequestRepository.findByCalculationReference(any())).thenReturn(
+      Optional.of(
+        CALCULATION_REQUEST_WITH_OUTCOMES,
+      ),
+    )
+    whenever(calculationSourceDataService.getCalculationSourceData(anyString(), eq(SourceDataLookupOptions.default()), eq(emptyList()))).thenReturn(SOURCE_DATA)
+    whenever(bookingService.getBooking(eq(SOURCE_DATA))).thenReturn(BOOKING)
+    assertThrows<CalculationDataHasChangedError> {
+      calculationTransactionalService.findCalculationResultsByCalculationReference(
+        UUID.randomUUID().toString(),
+        true,
+      )
+    }
+  }
+
+  private fun <T> capture(argumentCaptor: ArgumentCaptor<T>): T = argumentCaptor.capture()
+
+  @BeforeEach
+  fun beforeAll() {
+    Mockito.`when`(bankHolidayService.getBankHolidays()).thenReturn(cachedBankHolidays)
+  }
+
+  companion object {
+    private val prisonerDetails = PrisonerDetails(
+      1,
+      "asd",
+      dateOfBirth = LocalDate.of(1980, 1, 1),
+      firstName = "Zimmy",
+      lastName = "Cnys",
+    )
+    private val adjustments = listOf(
+      AdjustmentDto(
+        person = prisonerDetails.offenderNo,
+        sentenceSequence = 1,
+        fromDate = LocalDate.of(2021, 1, 30),
+        toDate = LocalDate.of(2021, 1, 31),
+        days = 1,
+        effectiveDays = 1,
+        adjustmentType = AdjustmentDto.AdjustmentType.REMAND,
+      ),
+    )
+    val SOURCE_DATA =
+      CalculationSourceData(
+        listOf(
+          SentenceAndOffenceWithReleaseArrangements(
+            bookingId = 1L,
+            sentenceSequence = 3,
+            lineSequence = 2,
+            caseSequence = 1,
+            sentenceDate = ImportantDates.PCSC_COMMENCEMENT_DATE.minusDays(1),
+            terms = listOf(
+              SentenceTerms(years = 8),
+            ),
+            sentenceStatus = "IMP",
+            sentenceCategory = "CAT",
+            sentenceCalculationType = SentenceCalculationType.ADIMP.name,
+            sentenceTypeDescription = "ADMIP",
+            offence = OffenderOffence(1L, LocalDate.of(2015, 1, 1), null, "ADIMP_ORA", "description", listOf("A")),
+            consecutiveToSequence = null,
+            caseReference = null,
+            courtId = null,
+            courtDescription = null,
+            courtTypeCode = null,
+            fineAmount = null,
+            sdsReleaseArrangements = SDSReleaseArrangements(
+              isSDSPlus = true,
+              isSDSPlusEligibleSentenceTypeLengthAndOffence = true,
+              sdsEarlyReleaseExclusions = emptyList(),
+              isSection250 = false,
+            ),
+          ),
+        ),
+        prisonerDetails,
+        AdjustmentsSourceData(adjustmentsApiData = adjustments),
+        emptyList(),
+        null,
+        null,
+      )
+    val cachedBankHolidays = TestUtil.defaultBankHolidays()
+    val log: Logger = LoggerFactory.getLogger(this::class.java)
+    const val USERNAME = "user1"
+    private const val PRISONER_ID = "A1234AJ"
+    private const val BOOKING_ID = 12345L
+    private const val CALCULATION_REQUEST_ID = 123456L
+    private val ZERO_DURATION = Duration(mutableMapOf(DAYS to 0L, WEEKS to 0L, MONTHS to 0L, YEARS to 0L))
+    private val FIVE_YEAR_DURATION = Duration(mutableMapOf(DAYS to 0L, WEEKS to 0L, MONTHS to 0L, YEARS to 5L))
+    val ESED_DATE: LocalDate = LocalDate.of(2021, 5, 5)
+    private val CALCULATION_REFERENCE: UUID = UUID.fromString("219db65e-d7b7-4c70-9239-98babff7bcd5")
+    private val THIRD_FEB_2021 = LocalDate.of(2021, 2, 3)
+    private val FIFTH_APRIL_2021 = LocalDate.of(2021, 4, 5)
+    private val CALCULATION_OUTCOME_CRD = CalculationOutcome(
+      calculationDateType = CRD.name,
+      outcomeDate = THIRD_FEB_2021,
+      calculationRequestId = CALCULATION_REQUEST_ID,
+    )
+    private val CALCULATION_OUTCOME_SED = CalculationOutcome(
+      calculationDateType = SED.name,
+      outcomeDate = THIRD_FEB_2021,
+      calculationRequestId = CALCULATION_REQUEST_ID,
+    )
+    private val CALCULATION_OUTCOME_SLED = CalculationOutcome(
+      calculationDateType = SLED.name,
+      outcomeDate = THIRD_FEB_2021,
+      calculationRequestId = CALCULATION_REQUEST_ID,
+    )
+    val CALCULATION_REQUEST = CalculationRequest(
+      calculationReference = CALCULATION_REFERENCE,
+      prisonerId = PRISONER_ID,
+      bookingId = BOOKING_ID,
+    )
+    val INPUT_DATA: JsonNode =
+      JacksonUtil.toJsonNode(
+        "{\"externalMovements\":[], \"historicalTusedData\":null, \"offender\":{\"reference\":\"A1234AJ\",\"dateOfBirth\":\"1980-01-01\",\"isActiveSexOffender\":false}," +
+          "\"sentences\":[{\"type\":\"StandardSentence\",\"offence\":{\"committedAt\":\"2021-02-03\"," +
+          "\"offenceCode\":null},\"duration\":{\"durationElements\":{\"DAYS\":0,\"WEEKS\":0,\"MONTHS\":0,\"YEARS\":5}}," +
+          "\"sentencedAt\":\"2021-02-03\",\"identifier\":\"5ac7a5ae-fa7b-4b57-a44f-8eddde24f5fa\"," +
+          "\"consecutiveSentenceUUIDs\":[],\"caseSequence\":1,\"lineSequence\":2,\"externalSentenceId\":{\"sentenceSequence\":1,\"bookingId\":12345},\"caseReference\":null," +
+          "\"recall\":null,\"releaseArrangements\":{\"isSDSPlus\":false,\"isSDSPlusEligibleSentenceTypeLengthAndOffence\":false,\"sdsEarlyReleaseExclusions\":[],\"isSection250\":false}}],\"adjustments\":{},\"returnToCustodyDate\":null,\"fixedTermRecallDetails\":null," +
+          "\"bookingId\":12345}",
+      )
+
+    val CALCULATION_REASON =
+      CalculationReason(-1, true, false, "Reason", false, nomisReason = "UPDATE", nomisComment = "NOMIS_COMMENT", null, false, false, false, null, isSecondCheck = false)
+
+    val CALCULATION_REQUEST_WITH_OUTCOMES = CalculationRequest(
+      id = CALCULATION_REQUEST_ID,
+      calculationReference = CALCULATION_REFERENCE,
+      prisonerId = PRISONER_ID,
+      bookingId = BOOKING_ID,
+      calculationOutcomes = listOf(CALCULATION_OUTCOME_CRD, CALCULATION_OUTCOME_SED),
+      calculationStatus = CONFIRMED.name,
+      inputData = JacksonUtil.toJsonNode(
+        "{" + "\"offender\":{" + "\"reference\":\"ABC123D\"," +
+          "\"dateOfBirth\":\"1970-03-03\"" + "}," + "\"sentences\":[" +
+          "{" + "\"caseSequence\":1," + "\"lineSequence\":2," +
+          "\"offence\":{" + "\"committedAt\":\"2013-09-19\"" + "}," + "\"duration\":{" +
+          "\"durationElements\":{" + "\"YEARS\":2" + "}" + "}," + "\"sentencedAt\":\"2013-09-21\"" + "}" + "]" + "}",
+      ),
+      reasonForCalculation = CALCULATION_REASON,
+    )
+
+    val BOOKING_CALCULATION = CalculatedReleaseDates(
+      dates = mutableMapOf(CRD to CALCULATION_OUTCOME_CRD.outcomeDate!!, SED to THIRD_FEB_2021),
+      calculationRequestId = CALCULATION_REQUEST_ID,
+      bookingId = BOOKING_ID,
+      prisonerId = PRISONER_ID,
+      calculationStatus = CONFIRMED,
+      calculationReference = CALCULATION_REFERENCE,
+      calculationReason = CalculationReasonDto.from(CALCULATION_REASON),
+      calculationDate = LocalDate.now(),
+    )
+
+    val UPDATE_OFFENDER_DATES = UpdateOffenderDates(
+      calculationUuid = CALCULATION_REQUEST_WITH_OUTCOMES.calculationReference,
+      submissionUser = USERNAME,
+      keyDates = OffenderKeyDates(
+        conditionalReleaseDate = THIRD_FEB_2021,
+        licenceExpiryDate = THIRD_FEB_2021,
+        sentenceExpiryDate = THIRD_FEB_2021,
+        effectiveSentenceEndDate = THIRD_FEB_2021,
+        sentenceLength = "11/00/00",
+      ),
+      noDates = false,
+    )
+
+    val CALCULATION_OUTPUT = CalculationOutput(
+      emptyList(),
+      emptyList(),
+      CalculationResult(
+        effectiveSentenceLength = Period.of(1, 0, 0),
+        dates = mapOf(
+          SLED to LocalDate.of(2026, 2, 2),
+          CRD to LocalDate.of(2023, 8, 4),
+          HDCED to LocalDate.of(2023, 2, 6),
+          ESED to LocalDate.of(2026, 2, 2),
+        ),
+      ),
+    )
+
+    private val OFFENDER = Offender(PRISONER_ID, LocalDate.of(1980, 1, 1))
+
+    private val StandardSENTENCE = StandardDeterminateSentence(
+      sentencedAt = THIRD_FEB_2021,
+      duration = FIVE_YEAR_DURATION,
+      offence = Offence(committedAt = THIRD_FEB_2021),
+      identifier = UUID.fromString("5ac7a5ae-fa7b-4b57-a44f-8eddde24f5fa"),
+      caseSequence = 1,
+      lineSequence = 2,
+      externalSentenceId = ExternalSentenceId(sentenceSequence = 1, bookingId = BOOKING_ID),
+      releaseArrangements = SDSReleaseArrangements(
+        isSDSPlus = false,
+        isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+        isSection250 = false,
+        sdsEarlyReleaseExclusions = emptyList(),
+      ),
+    )
+
+    val BOOKING = Booking(OFFENDER, listOf(StandardSENTENCE), Adjustments(), null, null, BOOKING_ID)
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-07-16"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 24
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "b7424c12-7054-339d-9d99-a65b38d51b9c",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": ["DOMESTIC_ABUSE"],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-07-18"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 27
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "e27fd5a3-0236-39fd-87ee-c6924c548b81",
+        "consecutiveSentenceUUIDs": [
+          "b7424c12-7054-339d-9d99-a65b38d51b9c"
+        ],
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": ["DOMESTIC_ABUSE"],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-10-17"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 6
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "d9e1524e-a369-3b05-b20b-a440339c3171",
+        "consecutiveSentenceUUIDs": [
+          "e27fd5a3-0236-39fd-87ee-c6924c548b81"
+        ],
+        "caseSequence": 1,
+        "lineSequence": 3,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-08-05"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 9
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "d03d47ce-79af-3078-85c8-5604d72fd1ec",
+        "caseSequence": 1,
+        "lineSequence": 4,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-07-16"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 3
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "db8464e6-ba23-3131-b56e-ddf20c02970a",
+        "caseSequence": 1,
+        "lineSequence": 5,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-10-17"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 1
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "325a2a64-ed10-312d-9978-57a200d8a477",
+        "caseSequence": 1,
+        "lineSequence": 6,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-07-16"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 1
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "325a2a64-ed10-312d-9978-57a200d8a477",
+        "caseSequence": 1,
+        "lineSequence": 6,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-07-18"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 1
+          }
+        },
+        "sentencedAt": "2022-10-19",
+        "identifier": "325a2a64-ed10-312d-9978-57a200d8a477",
+        "caseSequence": 1,
+        "lineSequence": 6,
+        "caseReference": "S20220422",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "UNLAWFULLY_AT_LARGE": [
+        {
+          "appliesToSentencesFrom": "2024-09-11",
+          "numberOfDays": 14,
+          "fromDate": "2024-09-11",
+          "toDate": "2024-09-24"
+        }
+      ],
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2022-10-19",
+          "numberOfDays": 1,
+          "fromDate": "2022-10-18",
+          "toDate": "2022-10-18"
+        }
+      ]
+    },
+    "bookingId": 2959065
+  }
+}

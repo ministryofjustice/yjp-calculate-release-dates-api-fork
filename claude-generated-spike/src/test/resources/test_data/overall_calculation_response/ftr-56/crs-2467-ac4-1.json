@@ -1,0 +1,14 @@
+{
+  "dates": {
+    "SLED": "2029-11-14",
+    "PRRD": "2026-04-26",
+    "ESED": "2029-11-11"
+  },
+  "effectiveSentenceLength": "P6Y8M",
+  "sdsEarlyReleaseTranche": "TRANCHE_2",
+  "sdsEarlyReleaseAllocatedTranche": "TRANCHE_2",
+  "trancheAllocationByLegislationName": {
+    "SDS_40": "TRANCHE_2",
+    "FTR_56": "FTR_56_TRANCHE_3"
+  }
+}

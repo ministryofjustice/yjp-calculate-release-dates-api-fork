@@ -1,0 +1,70 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "ExtendedDeterminateSentence",
+        "offence": {
+          "committedAt": "2020-08-10"
+        },
+        "custodialDuration": {
+          "durationElements": {
+            "YEARS": 2
+          }
+        },
+        "extensionDuration": {
+          "durationElements": {
+            "YEARS": 1
+          }
+        },
+        "sentencedAt": "2020-09-11",
+        "identifier": "8770993b-c6ed-3b89-a0e5-aab4644b7aae",
+        "caseSequence": 1,
+        "lineSequence": 1
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2020-08-12"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 3,
+            "MONTHS": 3
+          }
+        },
+        "sentencedAt": "2021-05-15",
+        "identifier": "f026066a-c49f-32d3-9e32-e3a0b5dc9b99",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "AFineSentence",
+        "offence": {
+          "committedAt": "2020-12-10"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 14
+          }
+        },
+        "sentencedAt": "2022-09-02",
+        "identifier": "6a9c4c95-e6ce-3065-accd-07ce90d39ba0",
+        "caseSequence": 2,
+        "lineSequence": 3,
+        "fineAmount": 400
+      }
+    ],
+    "adjustments": {},
+    "bookingId": 1203117
+  }
+}

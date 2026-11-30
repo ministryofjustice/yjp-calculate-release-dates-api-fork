@@ -1,0 +1,66 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "A5529ET",
+      "dateOfBirth": "2003-08-26"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-10-28",
+          "offenceCode": "CJ88116"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 8
+          }
+        },
+        "sentencedAt": "2024-12-16",
+        "identifier": "156133fe-289d-3dda-ba20-f0a6a74d3dac",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "caseReference": "52sb0807924",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "BotusSentence",
+        "offence": {
+          "committedAt": "2024-11-26",
+          "offenceCode": "CJ03524"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 1
+          }
+        },
+        "sentencedAt": "2024-12-16",
+        "identifier": "cf9725b1-b9a3-3287-b5b9-4e1e03291d52",
+        "caseSequence": 3,
+        "lineSequence": 3,
+        "latestTusedDate": "2025-02-01",
+        "latestTusedSource": "NOMIS"
+      }
+    ],
+    "adjustments": {
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2024-12-16",
+          "numberOfDays": 7,
+          "fromDate": "2024-10-31",
+          "toDate": "2024-11-06"
+        }
+      ]
+    },
+    "bookingId": 2978516,
+    "historicalTusedData": {
+      "tused": "2025-02-01",
+      "historicalTusedSource": "NOMIS"
+    }
+  }
+}

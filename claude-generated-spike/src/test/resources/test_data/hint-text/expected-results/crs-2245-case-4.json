@@ -1,0 +1,27 @@
+[
+  {
+    "type": "SLED",
+    "date": "2025-05-03",
+    "hints": []
+  },
+  {
+    "type": "CRD",
+    "date": "2024-11-08",
+    "hints": [
+      "40% date has been applied"
+    ]
+  },
+  {
+    "type": "HDCED",
+    "date": "2024-09-12",
+    "hints": [
+      "40% date has been applied",
+      "Adjusted for sentence date, plus 14 days as per HDC policy"
+    ]
+  },
+  {
+    "type": "ESED",
+    "date": "2025-06-18",
+    "hints": []
+  }
+]

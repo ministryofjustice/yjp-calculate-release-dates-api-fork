@@ -1,0 +1,115 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2021-09-21"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 18
+          }
+        },
+        "sentencedAt": "2022-01-17",
+        "identifier": "769d40e1-92db-33f1-9ac5-a90828065c3e",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "recall": {
+          "recallType": "STANDARD_RECALL"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2021-10-19"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 12
+          }
+        },
+        "sentencedAt": "2022-01-17",
+        "identifier": "7fc3f712-932d-387c-9309-c501ef162a3c",
+        "consecutiveSentenceUUIDs": [
+          "769d40e1-92db-33f1-9ac5-a90828065c3e"
+        ],
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "recall": {
+          "recallType": "STANDARD_RECALL"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-05-04"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 12
+          }
+        },
+        "sentencedAt": "2023-07-27",
+        "identifier": "2baef0e8-58ee-3926-9e3e-737faa5a4f97",
+        "caseSequence": 2,
+        "lineSequence": 3,
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-05-04"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 9
+          }
+        },
+        "sentencedAt": "2023-07-27",
+        "identifier": "f291eae5-e6eb-356f-b284-d9ddbb4dac58",
+        "consecutiveSentenceUUIDs": [
+          "2baef0e8-58ee-3926-9e3e-737faa5a4f97"
+        ],
+        "caseSequence": 2,
+        "lineSequence": 4,
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "RECALL_REMAND": [
+        {
+          "appliesToSentencesFrom": "2022-01-17",
+          "numberOfDays": 89
+        }
+      ]
+    },
+    "bookingId": 1209182
+  }
+}

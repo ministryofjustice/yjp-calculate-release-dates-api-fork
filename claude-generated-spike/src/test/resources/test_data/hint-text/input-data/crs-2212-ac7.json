@@ -1,0 +1,84 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-12-24"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 30
+          }
+        },
+        "sentencedAt": "2024-01-24",
+        "identifier": "5bf5aa8c-83f1-3472-8b7d-8fa0dd608eec",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "caseReference": "47EE4037123",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-12-24"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 6
+          }
+        },
+        "sentencedAt": "2024-01-24",
+        "identifier": "fbf73d10-6f75-3493-9148-acb839fc4767",
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "caseReference": "47EE4037123",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "ADDITIONAL_DAYS_AWARDED": [
+        {
+          "appliesToSentencesFrom": "2024-05-24",
+          "numberOfDays": 24,
+          "fromDate": "2024-05-24",
+          "toDate": "2024-06-16"
+        },
+        {
+          "appliesToSentencesFrom": "2024-09-19",
+          "numberOfDays": 20,
+          "fromDate": "2024-09-19",
+          "toDate": "2024-10-08"
+        }
+      ],
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2024-01-24",
+          "numberOfDays": 29,
+          "fromDate": "2023-12-26",
+          "toDate": "2024-01-23"
+        }
+      ]
+    },
+    "bookingId": 2894467
+  },
+  "userInputs": {
+    "calculateErsed": true,
+    "useOffenceIndicators": true
+  },
+  "params": "calculation-params"
+}

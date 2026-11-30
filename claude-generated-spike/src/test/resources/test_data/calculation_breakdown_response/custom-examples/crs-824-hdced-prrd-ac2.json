@@ -1,0 +1,107 @@
+{
+  "concurrentSentences": [
+    {
+      "sentencedAt": "2021-04-09",
+      "sentenceLength": "16 weeks",
+      "sentenceLengthDays": 112,
+      "dates": {
+        "SLED": {
+          "unadjusted": "2021-07-29",
+          "adjusted": "2021-07-29",
+          "daysFromSentenceStart": 112,
+          "adjustedByDays": 0
+        },
+        "CRD": {
+          "unadjusted": "2021-06-03",
+          "adjusted": "2021-06-03",
+          "daysFromSentenceStart": 56,
+          "adjustedByDays": 0
+        }
+      },
+      "lineSequence": 4,
+      "caseSequence": 1,
+      "externalSentenceId": {
+        "sentenceSequence": 0,
+        "bookingId": 0
+      },
+      "caseReference": "012100588062"
+    },
+    {
+      "sentencedAt": "2021-04-09",
+      "sentenceLength": "16 weeks",
+      "sentenceLengthDays": 112,
+      "dates": {
+        "SLED": {
+          "unadjusted": "2021-07-29",
+          "adjusted": "2021-07-29",
+          "daysFromSentenceStart": 112,
+          "adjustedByDays": 0
+        },
+        "CRD": {
+          "unadjusted": "2021-06-03",
+          "adjusted": "2021-06-03",
+          "daysFromSentenceStart": 56,
+          "adjustedByDays": 0
+        }
+      },
+      "lineSequence": 4,
+      "caseSequence": 1,
+      "externalSentenceId": {
+        "sentenceSequence": 0,
+        "bookingId": 0
+      },
+      "caseReference": "012100588062"
+    },
+    {
+      "sentencedAt": "2019-05-03",
+      "sentenceLength": "45 months",
+      "sentenceLengthDays": 1372,
+      "dates": {
+        "SLED": {
+          "unadjusted": "2023-02-02",
+          "adjusted": "2023-02-02",
+          "daysFromSentenceStart": 1372,
+          "adjustedByDays": 0
+        },
+        "PRRD": {
+          "unadjusted": "2021-03-18",
+          "adjusted": "2021-03-18",
+          "daysFromSentenceStart": 686,
+          "adjustedByDays": 0
+        }
+      },
+      "lineSequence": 3,
+      "caseSequence": 2,
+      "externalSentenceId": {
+        "sentenceSequence": 0,
+        "bookingId": 0
+      },
+      "caseReference": null
+    }
+  ],
+  "consecutiveSentence": null,
+  "breakdownByReleaseDateType": {
+    "SLED": {
+      "rules": [
+      ],
+      "rulesWithExtraAdjustments": {
+      },
+      "adjustedDays": 0,
+      "releaseDate": "2023-02-02",
+      "unadjustedDate": "2023-02-02"
+    },
+    "HDCED": {
+      "rules": [
+        "HDCED_ADJUSTED_TO_CONCURRENT_PRRD"
+      ],
+      "rulesWithExtraAdjustments": {},
+      "adjustedDays": -636,
+      "releaseDate": "2023-02-02",
+      "unadjustedDate": "2021-05-07"
+    }
+  },
+  "otherDates": {
+    "PRRD": "2023-02-02"
+  },
+  "ersedNotApplicableDueToDtoLaterThanCrd": false
+}

@@ -1,0 +1,44 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "ExtendedDeterminateSentence",
+        "offence": {
+          "committedAt": "2015-01-09"
+        },
+        "custodialDuration": {
+          "durationElements": {
+            "MONTHS": 40
+          }
+        },
+        "extensionDuration": {
+          "durationElements": {
+            "MONTHS": 32
+          }
+        },
+        "sentencedAt": "2018-06-15",
+        "recall": {
+          "recallType": "STANDARD_RECALL"
+        }
+      }
+    ],
+    "adjustments": {
+      "RECALL_REMAND": [
+        {
+          "appliesToSentencesFrom": "2018-06-15",
+          "numberOfDays": 74,
+          "fromDate": "2018-04-02",
+          "toDate": "2018-06-14"
+        }
+      ]
+    }
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "sds-50"
+}

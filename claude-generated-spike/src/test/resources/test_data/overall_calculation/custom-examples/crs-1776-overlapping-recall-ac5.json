@@ -1,0 +1,90 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-10-09",
+          "offenceCode": "CJ88144"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 6
+          }
+        },
+        "sentencedAt": "2023-11-23",
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_14",
+          "returnToCustodyDate": "2024-04-02"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-01-28",
+          "offenceCode": "OF61095"
+        },
+        "duration": {
+          "durationElements": {
+            "WEEKS": 12
+          }
+        },
+        "sentencedAt": "2024-01-29",
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_14",
+          "returnToCustodyDate": "2024-04-02"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "RECALL_REMAND": [
+        {
+          "appliesToSentencesFrom": "2023-11-23",
+          "numberOfDays": 36,
+          "fromDate": "2023-10-18",
+          "toDate": "2023-11-22"
+        }
+      ],
+      "UNLAWFULLY_AT_LARGE": [
+        {
+          "appliesToSentencesFrom": "2024-01-27",
+          "numberOfDays": 1,
+          "fromDate": "2024-01-27",
+          "toDate": "2024-01-27"
+        },
+        {
+          "appliesToSentencesFrom": "2024-03-27",
+          "numberOfDays": 6,
+          "fromDate": "2024-03-27",
+          "toDate": "2024-04-01"
+        }
+      ]
+    },
+    "returnToCustodyDate": "2024-04-02",
+    "fixedTermRecallDetails": {
+      "bookingId": 1,
+      "returnToCustodyDate": "2024-04-02",
+      "recallLength": 14
+    }
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "sds-50"
+}

@@ -1,0 +1,78 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "A6153EA",
+      "dateOfBirth": "1990-04-15"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-11-18",
+          "offenceCode": "TH68023"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 4,
+            "MONTHS": 4
+          }
+        },
+        "sentencedAt": "2022-12-23",
+        "identifier": "56e7326e-1c7e-3079-a29b-3fd40175fa3b",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": ["VIOLENT"],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-12-06",
+          "offenceCode": "COML016"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 2
+          }
+        },
+        "sentencedAt": "2024-04-23",
+        "identifier": "20e90caa-e0f0-3804-a39b-392c43ed9c33",
+        "caseSequence": 2,
+        "lineSequence": 2,
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "UNLAWFULLY_AT_LARGE": [
+        {
+          "appliesToSentencesFrom": "2023-12-06",
+          "numberOfDays": 6,
+          "fromDate": "2023-12-06",
+          "toDate": "2023-12-11"
+        }
+      ],
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2022-12-23",
+          "numberOfDays": 34,
+          "fromDate": "2022-11-19",
+          "toDate": "2022-12-22"
+        }
+      ]
+    },
+    "bookingId": 1219288
+  },
+  "userInputs": {
+    "calculateErsed": true,
+    "useOffenceIndicators": true
+  }
+}

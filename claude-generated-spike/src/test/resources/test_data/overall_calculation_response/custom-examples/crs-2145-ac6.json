@@ -1,0 +1,9 @@
+{
+  "dates": {
+    "SLED": "2025-04-23",
+    "PRRD": "2024-12-27",
+    "ESED": "2025-04-23"
+  },
+  "effectiveSentenceLength": "P8M14D",
+  "sdsEarlyReleaseTranche": "TRANCHE_1"
+}

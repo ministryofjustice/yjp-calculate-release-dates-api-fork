@@ -1,0 +1,13 @@
+{
+  "dates": {
+    "SLED": "2030-09-14",
+    "CRD": "2027-04-25",
+    "ERSED": "2026-03-16",
+    "ESED": "2030-11-01"
+  },
+  "effectiveSentenceLength": "P5Y1M",
+  "trancheAllocationByLegislationName": {
+    "SDS_PROGRESSION_MODEL": "TRANCHE_4"
+  },
+  "affectedByProgressionModel": true
+}

@@ -1,0 +1,34 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "BotusSentence",
+        "offence": {
+          "committedAt": "2014-02-02"
+        },
+        "duration": {
+          "durationElements": {
+            "DAYS": 12
+          }
+        },
+        "sentencedAt": "2016-12-20"
+      }
+    ],
+    "adjustments": {
+      "TAGGED_BAIL": [
+        {
+          "appliesToSentencesFrom": "2014-06-27",
+          "numberOfDays": 16
+        }
+      ]
+    }
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "sds-50"
+}

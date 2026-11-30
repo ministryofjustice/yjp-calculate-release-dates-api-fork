@@ -1,0 +1,27 @@
+[
+  {
+    "type": "SLED",
+    "date": "2028-07-09",
+    "hints": []
+  },
+  {
+    "type": "CRD",
+    "date": "2025-07-15",
+    "hints": []
+  },
+  {
+    "type": "HDCED",
+    "date": "2025-01-17",
+    "hints": []
+  },
+  {
+    "type": "ERSED",
+    "date": "2024-10-15",
+    "hints": []
+  },
+  {
+    "type": "ESED",
+    "date": "2028-07-09",
+    "hints": []
+  }
+]

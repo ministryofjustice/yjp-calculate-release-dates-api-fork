@@ -1,0 +1,79 @@
+{
+  "concurrentSentences": [
+    {
+      "sentencedAt": "2024-05-20",
+      "sentenceLength": "18 months",
+      "sentenceLengthDays": 549,
+      "dates": {
+        "SLED": {
+          "unadjusted": "2025-11-19",
+          "adjusted": "2025-08-10",
+          "daysFromSentenceStart": 549,
+          "adjustedByDays": 101
+        },
+        "CRD": {
+          "unadjusted": "2024-12-25",
+          "adjusted": "2024-09-15",
+          "daysFromSentenceStart": 220,
+          "adjustedByDays": 101
+        }
+      },
+      "lineSequence": 1,
+      "caseSequence": 1,
+      "externalSentenceId": {
+        "sentenceSequence": 0,
+        "bookingId": 0
+      },
+      "caseReference": null
+    }
+  ],
+  "consecutiveSentence": null,
+  "breakdownByReleaseDateType": {
+    "CRD": {
+      "rules": [
+        "SDS_EARLY_RELEASE_APPLIES"
+      ],
+      "rulesWithExtraAdjustments": {},
+      "adjustedDays": -101,
+      "releaseDate": "2024-09-15",
+      "unadjustedDate": "2024-12-25",
+      "appliedAdjustments": { "awarded": 0 }
+    },
+    "SLED": {
+      "rules": [],
+      "rulesWithExtraAdjustments": {},
+      "adjustedDays": -101,
+      "releaseDate": "2025-08-10",
+      "unadjustedDate": "2025-11-19"
+    },
+    "ERSED": {
+      "rules": [
+        "ERSED_MIN_EFFECTIVE_DATE",
+        "SDS_STANDARD_RELEASE_APPLIES"
+      ],
+      "rulesWithExtraAdjustments": {},
+      "adjustedDays": -101,
+      "releaseDate": "2024-06-26",
+      "unadjustedDate": "2024-10-05",
+      "appliedAdjustments": { "awarded": 0 }
+    },
+    "HDCED": {
+      "rules": [
+        "HDCED_GE_MIN_PERIOD_LT_MIDPOINT",
+        "SDS_STANDARD_RELEASE_APPLIES",
+        "HDC_180"
+      ],
+      "rulesWithExtraAdjustments": {
+        "HDCED_GE_MIN_PERIOD_LT_MIDPOINT": {
+          "adjustmentValue": 138,
+          "type": "DAYS"
+        }
+      },
+      "adjustedDays": -101,
+      "releaseDate": "2024-06-26",
+      "unadjustedDate": "2024-05-20"
+    }
+  },
+  "otherDates": {},
+  "ersedNotApplicableDueToDtoLaterThanCrd": false
+}

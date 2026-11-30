@@ -1,0 +1,86 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: classpath:local-public-key.pub
+
+  jackson:
+    date-format: "yyyy-MM-dd HH:mm:ss"
+
+  datasource:
+    url: 'jdbc:postgresql://localhost:5432/calculate_release_dates'
+    username: calculate_release_dates
+    password: calculate_release_dates
+
+  flyway:
+    placeholders:
+      dpr_user: 'dpr_user'
+      dpr_password: 'dpr_password'
+
+  jpa:
+    show-sql: true
+
+  sql:
+    init:
+      continue-on-error: true
+
+
+server:
+  shutdown: immediate
+
+management.endpoint:
+  health.cache.time-to-live: 0
+  info.cache.time-to-live: 0
+
+# Wiremock auth server
+hmpps:
+  auth:
+    url: http://localhost:8090/auth
+
+# Wiremock prison-api
+prison:
+  api:
+    url: http://localhost:8332
+
+bank-holiday:
+  api:
+    url: http://localhost:8333
+
+adjustments:
+  api:
+    url: http://localhost:8334
+  ui:
+    url: https://adjustments-ui.example.com
+
+manage-offences:
+  api:
+    url: http://localhost:8335
+
+nomis-sync-mapping:
+  api:
+    url: http://localhost:8336
+
+manage-users:
+  api:
+    url: http://localhost:8337
+
+domain-events-sns:
+  provider: localstack
+
+feature-toggles:
+
+hdced4:
+  hdc4-commencement-date: 2025-01-01
+
+release-point-multipliers:
+  earlyReleasePoint: FORTY_PERCENT
+
+sds-early-release-tranches:
+  tranche-one-date: 2024-09-10
+  tranche-two-date: 2024-10-22
+  tranche-three-date: 2024-12-16
+
+crds.listeners:
+  process: NOTSQS
+  concurrency: 5

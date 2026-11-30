@@ -1,0 +1,17 @@
+{
+  "offence": {
+    "committedAt": "2014-03-09"
+  },
+  "duration": {
+    "durationElements": {
+      "YEARS": 3
+    }
+  },
+  "sentencedAt": "2014-03-09",
+  "releaseArrangements": {
+    "isSDSPlus": false,
+    "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+    "sdsEarlyReleaseExclusions": [],
+    "isSection250": false
+  }
+}

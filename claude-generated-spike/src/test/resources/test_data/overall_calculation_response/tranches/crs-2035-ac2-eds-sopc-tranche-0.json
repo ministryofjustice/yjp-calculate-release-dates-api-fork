@@ -1,0 +1,11 @@
+{
+  "dates": {
+    "SLED": "2029-12-11",
+    "CRD": "2026-12-11",
+    "PED": "2026-08-11",
+    "ESED": "2029-12-11"
+  },
+  "effectiveSentenceLength": "P6Y",
+  "sdsEarlyReleaseAllocatedTranche": "TRANCHE_0",
+  "sdsEarlyReleaseTranche": "TRANCHE_0"
+}

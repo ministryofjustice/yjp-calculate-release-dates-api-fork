@@ -1,0 +1,389 @@
+package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service
+
+import arrow.core.right
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoMoreInteractions
+import org.mockito.kotlin.whenever
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.config.FeatureToggles
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.CaseLoadFunction
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.CaseLoadType
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Agency
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CaseLoad
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.NormalisedSentenceAndOffence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.OffenderKeyDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.RestResponsePage
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SDSEarlyReleaseExclusionType
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SentenceAndOffenceWithReleaseArrangements
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SentenceCalculationSummary
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.OffenderOffence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.PrisonApiSentenceAndOffences
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.prisonapi.model.CalculablePrisoner
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+class PrisonServiceTest {
+  private val prisonApiClient = mock<PrisonApiClient>()
+  private val releaseArrangementLookupService = mock<ReleaseArrangementLookupService>()
+  private val prisonService = PrisonService(prisonApiClient, releaseArrangementLookupService, FeatureToggles())
+
+  @Test
+  fun `getCurrentUserPrisonsList should exclude prisons where the establishment is KTI`() {
+    val caseLoads = arrayListOf(
+      CaseLoad("ABC", "Description 1", CaseLoadType.INST, CaseLoadFunction.GENERAL, true),
+      CaseLoad("KTI", "Description 2", CaseLoadType.INST, CaseLoadFunction.GENERAL, false),
+      CaseLoad("XYZ", "Description 3", CaseLoadType.INST, CaseLoadFunction.GENERAL, true),
+    )
+
+    whenever(prisonApiClient.getCurrentUserCaseLoads()).thenReturn(caseLoads)
+
+    val result = prisonService.getCurrentUserPrisonsList()
+
+    assertThat(result).containsExactlyInAnyOrder("ABC", "XYZ")
+    assertThat(result).doesNotContain("KTI")
+  }
+
+  @Test
+  fun `The request to fetch Calculable Prisoners is sent once per page until the last page is retrieved`() {
+    whenever(prisonApiClient.getCalculablePrisonerByPrison("LEI", 0)).thenReturn(firstPage)
+    whenever(prisonApiClient.getCalculablePrisonerByPrison("LEI", 1)).thenReturn(secondPage)
+
+    prisonService.getCalculablePrisonerByPrison("LEI")
+
+    verify(prisonApiClient).getCalculablePrisonerByPrison("LEI", 0)
+    verify(prisonApiClient).getCalculablePrisonerByPrison("LEI", 1)
+    verifyNoMoreInteractions(prisonApiClient)
+  }
+
+  @Test
+  fun `should get calculation history for an offender`() {
+    val prisonId = "G0127UG"
+    val agencyDescription = "Cookham Wood (HMP)"
+    val sentenceCalculationSummary = SentenceCalculationSummary(47, prisonId, "first name", "last name", "CKI", agencyDescription, 28, LocalDateTime.now(), 4, "comment", "Lodged warrant", "user", calculatedByFirstName = "User", calculatedByLastName = "One")
+    whenever(prisonApiClient.getCalculationsForAPrisonerId(prisonId)).thenReturn(listOf(sentenceCalculationSummary))
+
+    val history = prisonService.getCalculationsForAPrisonerId(prisonId)
+
+    assertThat(history).isNotNull()
+    assertThat(history).hasSize(1)
+    assertThat(history[0].offenderNo).isEqualTo(prisonId)
+    assertThat(history[0].agencyDescription).isEqualTo(agencyDescription)
+  }
+
+  @Test
+  fun `should get agencies by type`() {
+    val prisonApiAgencies = listOf(Agency("LWI", "Lewes (HMP)"), Agency("RSI", "Risley (HMP)"))
+    whenever(prisonApiClient.getAgenciesByType("INST")).thenReturn(prisonApiAgencies)
+    val returnedAgencies = prisonService.getAgenciesByType("INST")
+
+    assertThat(returnedAgencies).isEqualTo(prisonApiAgencies)
+  }
+
+  @Test
+  fun `should get offender key dates`() {
+    val bookingId = 123456L
+    val expected = OffenderKeyDates(reasonCode = "NEW", calculatedAt = LocalDateTime.now(), calculatedByUserId = "username", calculatedByFirstName = "User", calculatedByLastName = "One")
+    whenever(prisonApiClient.getOffenderKeyDates(bookingId)).thenReturn(expected.right())
+    val keyDates = prisonService.getOffenderKeyDates(bookingId)
+    assertThat(keyDates).isEqualTo(expected.right())
+  }
+
+  @Test
+  fun `should get offender key dates by using offender sent calc id`() {
+    val offenderSentCalcId = 123456L
+    val expected = OffenderKeyDates(reasonCode = "NEW", calculatedAt = LocalDateTime.now(), calculatedByUserId = "username", calculatedByFirstName = "User", calculatedByLastName = "One")
+    whenever(prisonApiClient.getNOMISOffenderKeyDates(offenderSentCalcId)).thenReturn(expected.right())
+    val keyDates = prisonService.getNOMISOffenderKeyDates(offenderSentCalcId)
+    assertThat(keyDates).isEqualTo(expected.right())
+  }
+
+  @Test
+  fun `should normalise sentence and offences`() {
+    val offence1 = OffenderOffence(1L, LocalDate.of(2015, 1, 1), null, "ADIMP", "description", listOf("A"))
+    val offence2 = OffenderOffence(2L, LocalDate.of(2015, 2, 2), null, "ADIMP", "description", listOf("A"))
+    val prisonApiSentencesAndOffences = listOf(
+      PrisonApiSentenceAndOffences(
+        1,
+        1,
+        1,
+        1,
+        null,
+        "A",
+        "A",
+        "LIFE",
+        "",
+        LocalDate.now(),
+        offences = listOf(offence1, offence2),
+      ),
+    )
+    val normalisedOffences = listOf(
+      NormalisedSentenceAndOffence(
+        1,
+        1,
+        1,
+        1,
+        null,
+        "A",
+        "A",
+        "LIFE",
+        "",
+        LocalDate.now(),
+        offence = offence1,
+        caseReference = null,
+        courtId = null,
+        courtDescription = null,
+        courtTypeCode = null,
+        fineAmount = null,
+        terms = emptyList(),
+        revocationDates = emptyList(),
+      ),
+      NormalisedSentenceAndOffence(
+        1,
+        1,
+        1,
+        1,
+        null,
+        "A",
+        "A",
+        "LIFE",
+        "",
+        LocalDate.now(),
+        offence = offence2,
+        caseReference = null,
+        courtId = null,
+        courtDescription = null,
+        courtTypeCode = null,
+        fineAmount = null,
+        terms = emptyList(),
+        revocationDates = emptyList(),
+      ),
+
+    )
+
+    val withReleaseArrangements = normalisedOffences.map {
+      SentenceAndOffenceWithReleaseArrangements(
+        it,
+        isSdsPlus = false,
+        isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+        hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+      )
+    }
+    whenever(prisonApiClient.getSentencesAndOffences(1)).thenReturn(prisonApiSentencesAndOffences)
+    whenever(releaseArrangementLookupService.populateReleaseArrangements(normalisedOffences)).thenReturn(withReleaseArrangements)
+    assertThat(prisonService.getSentencesAndOffences(1, true)).isEqualTo(withReleaseArrangements)
+  }
+
+  @Test
+  fun `should include only active sentences if requested`() {
+    val offence1 = OffenderOffence(1L, LocalDate.of(2015, 1, 1), null, "ADIMP", "description", listOf("A"))
+    val offence2 = OffenderOffence(2L, LocalDate.of(2015, 2, 2), null, "ADIMP", "description", listOf("NOTA"))
+    val prisonApiSentenceAndOffences1 = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "A",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.now(),
+      offences = listOf(offence1),
+    )
+    val prisonApiSentenceAndOffences2 = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "NOTA",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.now(),
+      offences = listOf(offence2),
+    )
+
+    val activeOffence = NormalisedSentenceAndOffence(prisonApiSentenceAndOffences1, offence1)
+
+    whenever(prisonApiClient.getSentencesAndOffences(1)).thenReturn(listOf(prisonApiSentenceAndOffences1, prisonApiSentenceAndOffences2))
+    whenever(releaseArrangementLookupService.populateReleaseArrangements(listOf(activeOffence))).thenReturn(
+      listOf(
+        SentenceAndOffenceWithReleaseArrangements(
+          source = activeOffence,
+          isSdsPlus = false,
+          isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+          hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+        ),
+      ),
+    )
+    assertThat(prisonService.getSentencesAndOffences(1, true)).isEqualTo(
+      listOf(
+        SentenceAndOffenceWithReleaseArrangements(
+          source = activeOffence,
+          isSdsPlus = false,
+          isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+          hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+        ),
+      ),
+    )
+  }
+
+  @Test
+  fun `should not filter inactive sentences if requested`() {
+    val offence1 = OffenderOffence(1L, LocalDate.of(2015, 1, 1), null, "ADIMP", "description", listOf("A"))
+    val offence2 = OffenderOffence(2L, LocalDate.of(2015, 2, 2), null, "ADIMP", "description", listOf("NOTA"))
+    val prisonApiSentenceAndOffences1 = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "A",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.now(),
+      offences = listOf(offence1),
+    )
+    val prisonApiSentenceAndOffences2 = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "NOTA",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.now(),
+      offences = listOf(offence2),
+    )
+
+    val activeOffence = NormalisedSentenceAndOffence(prisonApiSentenceAndOffences1, offence1)
+    val inactiveOffence = NormalisedSentenceAndOffence(prisonApiSentenceAndOffences2, offence2)
+
+    whenever(prisonApiClient.getSentencesAndOffences(1)).thenReturn(listOf(prisonApiSentenceAndOffences1, prisonApiSentenceAndOffences2))
+    whenever(releaseArrangementLookupService.populateReleaseArrangements(listOf(activeOffence, inactiveOffence))).thenReturn(
+      listOf(
+        SentenceAndOffenceWithReleaseArrangements(
+          source = activeOffence,
+          isSdsPlus = false,
+          isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+          hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+        ),
+        SentenceAndOffenceWithReleaseArrangements(
+          source = inactiveOffence,
+          isSdsPlus = false,
+          isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+          hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+        ),
+      ),
+    )
+    assertThat(prisonService.getSentencesAndOffences(1, false)).isEqualTo(
+      listOf(
+        SentenceAndOffenceWithReleaseArrangements(
+          source = activeOffence,
+          isSdsPlus = false,
+          isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+          hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+        ),
+        SentenceAndOffenceWithReleaseArrangements(
+          source = inactiveOffence,
+          isSdsPlus = false,
+          isSDSPlusEligibleSentenceTypeLengthAndOffence = false,
+          hasAnSDSExclusion = SDSEarlyReleaseExclusionType.NO,
+        ),
+      ),
+    )
+  }
+
+  @Test
+  fun `Should get earliest sentence date of active sentences by booking id`() {
+    val offence1 = OffenderOffence(1L, LocalDate.of(2015, 1, 1), null, "ADIMP", "description", listOf("A"))
+    val offence2 = OffenderOffence(2L, LocalDate.of(2015, 2, 2), null, "ADIMP", "description", listOf("NOTA"))
+    val offence3 = OffenderOffence(3L, LocalDate.of(2015, 3, 3), null, "ADIMP", "description", listOf("A"))
+    val latest = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "A",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.of(2015, 1, 1),
+      offences = listOf(offence1),
+    )
+    val earliestButInactive = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "NOTA",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.of(2013, 1, 1),
+      offences = listOf(offence2),
+    )
+    val earliestActive = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "A",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.of(2014, 1, 1),
+      offences = listOf(offence3),
+    )
+
+    whenever(prisonApiClient.getSentencesAndOffences(1)).thenReturn(listOf(latest, earliestButInactive, earliestActive))
+    assertThat(prisonService.getEarliestSentenceDate(1)).isEqualTo(LocalDate.of(2014, 1, 1))
+  }
+
+  @Test
+  fun `Should get null for earliest sentence date if there are no active sentences`() {
+    val offence = OffenderOffence(2L, LocalDate.of(2015, 2, 2), null, "ADIMP", "description", listOf("NOTA"))
+    val inactive = PrisonApiSentenceAndOffences(
+      1,
+      1,
+      1,
+      1,
+      null,
+      "NOTA",
+      "A",
+      "LIFE",
+      "",
+      LocalDate.of(2013, 1, 1),
+      offences = listOf(offence),
+    )
+
+    whenever(prisonApiClient.getSentencesAndOffences(1)).thenReturn(listOf(inactive))
+    assertThat(prisonService.getEarliestSentenceDate(1)).isNull()
+  }
+
+  companion object {
+
+    val firstPage = RestResponsePage<CalculablePrisoner>(
+      content = emptyList(),
+      totalElements = 2,
+      size = 1,
+      number = 0,
+    )
+
+    val secondPage = RestResponsePage<CalculablePrisoner>(
+      content = emptyList(),
+      totalElements = 2,
+      size = 1,
+      number = 1,
+    )
+  }
+}

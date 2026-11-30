@@ -1,0 +1,66 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "A9934EA",
+      "dateOfBirth": "1980-03-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-03-05",
+          "offenceCode": "FI68421"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 5
+          }
+        },
+        "sentencedAt": "2024-11-08",
+        "identifier": "19de8cf6-404e-38f7-af70-fa86bb23075b",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2023-03-05",
+          "offenceCode": "MD71170"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 2
+          }
+        },
+        "sentencedAt": "2024-11-08",
+        "consecutiveSentenceUUIDs": [
+          "19de8cf6-404e-38f7-af70-fa86bb23075b"
+        ],
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2024-11-08",
+          "numberOfDays": 388,
+          "fromDate": "2023-10-17",
+          "toDate": "2024-11-07"
+        }
+      ]
+    }
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "calculation-params"
+}

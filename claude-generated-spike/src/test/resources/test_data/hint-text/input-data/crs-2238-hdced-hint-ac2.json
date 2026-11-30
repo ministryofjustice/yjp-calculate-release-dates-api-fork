@@ -1,0 +1,87 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-01-10"
+        },
+        "duration": {
+          "durationElements": {
+            "YEARS": 4
+          }
+        },
+        "sentencedAt": "2024-09-06",
+        "identifier": "0246660c-d7e0-3d9e-ade6-6dca7f7442d8",
+        "caseSequence": 1,
+        "lineSequence": 1,
+        "caseReference": "62WN0321224",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-01-10"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 6
+          }
+        },
+        "sentencedAt": "2024-09-06",
+        "identifier": "7659c3c4-d7c3-3a9c-bcda-7b7b4a97e2b5",
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "caseReference": "62WN0321224",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-02-01"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 4
+          }
+        },
+        "sentencedAt": "2024-09-06",
+        "identifier": "950998a9-5959-30a8-b51f-46b90b0efd07",
+        "caseSequence": 1,
+        "lineSequence": 3,
+        "caseReference": "62WN0321224",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2024-09-06",
+          "numberOfDays": 105,
+          "fromDate": "2024-05-24",
+          "toDate": "2024-09-05"
+        }
+      ]
+    },
+    "bookingId": 2929611
+  }
+}

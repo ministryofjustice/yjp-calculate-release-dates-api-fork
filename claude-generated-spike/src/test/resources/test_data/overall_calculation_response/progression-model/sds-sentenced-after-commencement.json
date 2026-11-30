@@ -1,0 +1,9 @@
+{
+  "dates": {
+    "SLED": "2038-09-30",
+    "CRD": "2030-09-30",
+    "ESED": "2038-09-30"
+  },
+  "effectiveSentenceLength": "P12Y",
+  "trancheAllocationByLegislationName": {}
+}

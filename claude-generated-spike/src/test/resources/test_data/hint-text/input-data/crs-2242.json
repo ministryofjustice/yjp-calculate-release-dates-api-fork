@@ -1,0 +1,68 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-09-07"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 34
+          }
+        },
+        "sentencedAt": "2024-10-30",
+        "identifier": "4b2c97b4-aef9-3e97-ae58-836640965617",
+        "caseSequence": 2,
+        "lineSequence": 1,
+        "caseReference": "62WN0673124",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2024-10-05"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 1
+          }
+        },
+        "sentencedAt": "2024-10-30",
+        "identifier": "b48b0130-c682-31d0-91b8-f7a9c7ec64d7",
+        "consecutiveSentenceUUIDs": [
+          "4b2c97b4-aef9-3e97-ae58-836640965617"
+        ],
+        "caseSequence": 1,
+        "lineSequence": 2,
+        "caseReference": "62WN0674224",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "REMAND": [
+        {
+          "appliesToSentencesFrom": "2024-10-30",
+          "numberOfDays": 21,
+          "fromDate": "2024-10-09",
+          "toDate": "2024-10-29"
+        }
+      ]
+    },
+    "bookingId": 2961903
+  }
+}

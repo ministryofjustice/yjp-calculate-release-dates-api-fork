@@ -1,0 +1,9 @@
+{
+  "dates": {
+    "SLED": "2025-07-08",
+    "PRRD": "2025-07-08",
+    "ESED": "2025-07-08"
+  },
+  "effectiveSentenceLength": "P1Y8M",
+  "affectedBySds40": false
+}

@@ -1,0 +1,56 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "ABC123",
+      "dateOfBirth": "1990-01-01"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2014-01-31"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 7
+          }
+        },
+        "sentencedAt": "2020-10-19",
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "ADDITIONAL_DAYS_AWARDED": [
+        {
+          "appliesToSentencesFrom": "2020-11-03",
+          "numberOfDays": 6,
+          "fromDate": "2020-11-03",
+          "toDate": "2020-11-08"
+        },
+        {
+          "appliesToSentencesFrom": "2020-12-08",
+          "numberOfDays": 5,
+          "fromDate": "2020-12-08",
+          "toDate": "2020-12-12"
+        }
+      ],
+      "RESTORATION_OF_ADDITIONAL_DAYS_AWARDED": [
+        {
+          "appliesToSentencesFrom": "2021-01-21",
+          "numberOfDays": 4,
+          "fromDate": "2021-01-21",
+          "toDate": "2021-01-24"
+        }
+      ]
+    }
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "sds-50"
+}

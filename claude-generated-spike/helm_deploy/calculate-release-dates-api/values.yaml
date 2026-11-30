@@ -1,0 +1,97 @@
+generic-service:
+  productId: "DPS014"
+  nameOverride: calculate-release-dates-api
+
+  replicaCount: 4
+
+  image:
+    repository: ghcr.io/ministryofjustice/calculate-release-dates-api
+    tag: app_version # override at deployment time
+    port: 8080
+
+  ingress:
+    enabled: true
+    host: app-hostname.local # override per environment
+    tlsSecretName: calculate-release-dates-api-cert
+    annotations:
+      nginx.ingress.kubernetes.io/server-snippet: |
+        server_tokens off;
+        location /queue-admin/retry-all-dlqs {
+          deny all;
+          return 401;
+        }
+        location ~* "^/scheduled-task/.*" {
+          deny all;
+          return 401;
+        }
+
+  # Environment variables to load into the deployment
+  env:
+    SERVER_PORT: "8080"
+    SPRING_PROFILES_ACTIVE: "logstash"
+    APPLICATIONINSIGHTS_CONFIGURATION_FILE: applicationinsights.json
+    DB_SSL_ENABLED: "true"
+    HMPPS_SQS_USE_WEB_TOKEN: "true"
+    BULK_CALC_CONCURRENCY: "2"
+    PRISONS_WITH_NOMIS_CALC_DISABLED: "PNI,KMI,WMI,TSI,MKI,BCI,GHI,HVI,HII,LFI,LPI,MRI,RSI,STI,TCI,ACI,FBI,ASI,AGI,AYI,BFI,BAI,BWI,BMI,BSI,BLI,BXI,BZI,BNI,BRI,CFI,CWI,CDI,CLI,CKI,DAI,DTI,DNI,DGI,DWI,DHI,DMI,ESI,EWI,EYI,EEI,EXI,FSI,FYI,FMI,FWI,FDI,FEI,FHI,FKI,FNI,GTI,GNI,GMI,HDI,HEI,HOI,HPI,HBI,HHI,HLI,HMI,HCI,ISI,IWI,KVI,LEI,LCI,LWI,LYI,LII,LHI,LTI,LLI,LNI,LGI,MSI,MDI,MHI,NHI,NSI,NLI,NWI,NMI,OWI,ONI,PRI,PYI,PVI,PBI,PFI,PDI,UPI,RNI,RCI,RHI,SDI,SPI,SFI,EHI,SKI,SHI,SUI,SLI,SWI,SNI,MTI,VEI,UKI,WDI,WWI,WII,WLI,WEI,WNI,WYI,WTI,WRI,WCI,WHI,WSI,MWI"
+    ADULT_HDC_SUSPENDED: "true"
+    ERS_ZERO_ENABLED: "false"
+    MOVE_AND_MERGE_EVENTS_ENABLED: "true"
+
+  # Pre-existing kubernetes secrets to load as environment variables in the deployment.
+  # namespace_secrets:
+  #   [name of kubernetes secret]:
+  #     [name of environment variable as seen by app]: [key of kubernetes secret to load]
+
+  namespace_secrets:
+    rds-instance-output:
+      DB_SERVER: "rds_instance_address"
+      DB_NAME: "database_name"
+      DB_USER: "database_username"
+      DB_PASS: "database_password"
+    hmpps-domain-events-topic:
+      HMPPS_SQS_TOPICS_HMPPSEVENTTOPIC_ARN: "topic_arn"
+    digital-prison-reporting:
+      DPR_USER: "DPR_USER"
+      DPR_PASSWORD: "DPR_PASSWORD"
+    calculate-release-dates-api-application-insights:
+      APPLICATIONINSIGHTS_CONNECTION_STRING: "APPLICATIONINSIGHTS_CONNECTION_STRING"
+    calculate-release-dates-api-client-creds:
+      CLIENT_CREDS_CLIENT_ID: 'CLIENT_CREDS_CLIENT_ID'
+      CLIENT_CREDS_CLIENT_SECRET: 'CLIENT_CREDS_CLIENT_SECRET'
+    sqs-prisoner-events-secret:
+      HMPPS_SQS_QUEUES_PRISONEREVENTS_QUEUE_NAME: "sqs_queue_name"
+    sqs-prisoner-events-dlq-secret:
+      HMPPS_SQS_QUEUES_PRISONEREVENTS_DLQ_NAME: "sqs_queue_name"
+  allowlist:
+    cymulate-1: 54.217.50.18/32
+    cymulate-2: 52.208.202.111/32
+    cymulate-3: 52.49.144.209/32
+    groups:
+      - internal
+
+  retryDlqCronjob:
+    enabled: true
+
+generic-prometheus-alerts:
+  targetApplication: calculate-release-dates-api
+
+generic-data-analytics-extractor:
+  enabled: true
+  databaseSecretName: rds-instance-output
+  destinationS3SecretName: analytical-platform-reporting-s3-bucket
+  serviceAccountName: calculate-release-dates-to-ap-s3
+  args: "extract_table_names.py && extract_psql_all_tables_to_csv.sh && transfer_local_to_s3.sh"
+  resources:
+    requests:
+      memory: 2G
+      cpu: 1
+    limits:
+      memory: 4G
+
+deleteOldPreliminaryCalculationsCronJob:
+  enabled: false
+
+deleteOldBulkComparisonsCronJob:
+  enabled: false
+

@@ -1,0 +1,12 @@
+{
+  "dates": {
+    "SLED": "2025-05-09",
+    "CRD": "2024-05-09",
+    "HDCED": "2023-11-12",
+    "ESED": "2025-05-09"
+  },
+  "effectiveSentenceLength": "P2Y",
+  "sdsEarlyReleaseTranche": "TRANCHE_0",
+  "sdsEarlyReleaseAllocatedTranche": "TRANCHE_0",
+  "affectedBySds40": false
+}

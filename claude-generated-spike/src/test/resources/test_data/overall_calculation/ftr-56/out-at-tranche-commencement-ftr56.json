@@ -1,0 +1,146 @@
+{
+  "booking": {
+    "offender": {
+      "reference": "A2882EV",
+      "dateOfBirth": "1985-02-26"
+    },
+    "sentences": [
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-08-27",
+          "offenceCode": "TH68023"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 56
+          }
+        },
+        "sentencedAt": "2022-12-15",
+        "externalSentenceId": {
+          "sentenceSequence": 11,
+          "bookingId": 2790917
+        },
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_56",
+          "revocationDate": "2025-06-11",
+          "returnToCustodyDate": "2025-07-09"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [
+            "VIOLENT"
+          ],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-08-27",
+          "offenceCode": "CJ88117"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 8
+          }
+        },
+        "sentencedAt": "2022-12-15",
+        "externalSentenceId": {
+          "sentenceSequence": 12,
+          "bookingId": 2790917
+        },
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_56",
+          "revocationDate": "2025-06-11",
+          "returnToCustodyDate": "2025-07-09"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      },
+      {
+        "type": "StandardSentence",
+        "offence": {
+          "committedAt": "2022-08-27",
+          "offenceCode": "TH68001"
+        },
+        "duration": {
+          "durationElements": {
+            "MONTHS": 6
+          }
+        },
+        "sentencedAt": "2022-12-15",
+        "externalSentenceId": {
+          "sentenceSequence": 13,
+          "bookingId": 2790917
+        },
+        "recall": {
+          "recallType": "FIXED_TERM_RECALL_56",
+          "revocationDate": "2025-06-11",
+          "returnToCustodyDate": "2025-07-09"
+        },
+        "releaseArrangements": {
+          "isSDSPlus": false,
+          "isSDSPlusEligibleSentenceTypeLengthAndOffence": false,
+          "sdsEarlyReleaseExclusions": [],
+          "isSection250": false
+        }
+      }
+    ],
+    "adjustments": {
+      "UNLAWFULLY_AT_LARGE": [
+        {
+          "appliesToSentencesFrom": "2025-06-12",
+          "numberOfDays": 27,
+          "fromDate": "2025-06-12",
+          "toDate": "2025-07-08"
+        }
+      ],
+      "RECALL_REMAND": [
+        {
+          "appliesToSentencesFrom": "2022-12-15",
+          "numberOfDays": 78,
+          "fromDate": "2022-09-28",
+          "toDate": "2022-12-14"
+        }
+      ]
+    },
+    "returnToCustodyDate": "2025-07-09",
+    "fixedTermRecallDetails": {
+      "bookingId": 2790917,
+      "returnToCustodyDate": "2025-07-09",
+      "recallLength": 56
+    },
+    "externalMovements": [
+      {
+        "movementDate": "2025-01-23",
+        "movementReason": "CRD",
+        "direction": "OUT"
+      },
+      {
+        "movementDate": "2025-02-27",
+        "movementReason": "RECALL_ADMISSION",
+        "direction": "IN"
+      },
+      {
+        "movementDate": "2025-03-26",
+        "movementReason": "RECALL_RELEASE",
+        "direction": "OUT"
+      },
+      {
+        "movementDate": "2025-02-27",
+        "movementReason": "RECALL_ADMISSION",
+        "direction": "IN"
+      }
+    ]
+  },
+  "userInputs": {
+    "useOffenceIndicators": true
+  },
+  "params": "calculation-params"
+}
