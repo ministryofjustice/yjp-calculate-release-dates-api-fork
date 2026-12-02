@@ -1,0 +1,87 @@
+diff --git a/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/service/TransformFunctions.kt b/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/service/TransformFunctions.kt
+index de42e655..1f9f338b 100644
+--- a/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/service/TransformFunctions.kt
++++ b/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/service/TransformFunctions.kt
+@@ -57,7 +57,6 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.Releas
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.TrancheName
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AFineSentence
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AbstractSentence
+-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustment
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AdjustmentAdditionalInfo
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustments
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AdjustmentsSourceData
+@@ -179,12 +178,15 @@ fun transform(
+     }
+ 
+     DetentionAndTrainingOrderSentence::class.java -> {
+-      DetentionAndTrainingOrderSentence(
+-        sentencedAt = sentence.sentenceDate,
+-        duration = transform(sentence.terms.firstOrNull() ?: SentenceTerms()),
+-        offence = offence,
+-        identifier = generateUUIDForSentence(sentence.bookingId, sentence.sentenceSequence),
+-        consecutiveSentenceUUIDs = consecutiveSentenceUUIDs,
++      BookingAssembler.dtoSentence(
++        DtoSentenceInput(
++          // Same key as generateUUIDForSentence, so the sentence UUIDs don't change
++          key = "${sentence.bookingId}-${sentence.sentenceSequence}",
++          sentencedAt = sentence.sentenceDate,
++          duration = transform(sentence.terms.firstOrNull() ?: SentenceTerms()),
++          consecutiveToKey = sentence.consecutiveToSequence?.let { "${sentence.bookingId}-$it" },
++          offence = offence,
++        ),
+         caseSequence = sentence.caseSequence,
+         lineSequence = sentence.lineSequence,
+         externalSentenceId = externalSentenceId,
+@@ -321,11 +323,13 @@ fun transform(
+       if (adjustmentTypeOrNullIfUnsupported != null) {
+         adjustments.addAdjustment(
+           adjustmentTypeOrNullIfUnsupported,
+-          Adjustment(
+-            fromDate = adjustment.fromDate,
+-            toDate = adjustment.toDate,
+-            appliesToSentencesFrom = sentenceAndOffence?.sentenceDate ?: adjustment.fromDate!!,
+-            numberOfDays = adjustment.effectiveDays!!,
++          BookingAssembler.deductionFor(
++            // Booking-level adjustments (no linked sentence) fall back to their own from date
++            sentenceDate = sentenceAndOffence?.sentenceDate ?: adjustment.fromDate!!,
++            days = adjustment.effectiveDays!!,
++            from = adjustment.fromDate,
++            to = adjustment.toDate,
++          ).copy(
+             additionalInfo = when (adjustmentTypeOrNullIfUnsupported) {
+               UNLAWFULLY_AT_LARGE -> AdjustmentAdditionalInfo.UALAdjustmentAdditionalInfo(adjustment.unlawfullyAtLarge?.type)
+               else -> AdjustmentAdditionalInfo.NoAdjustmentAdditionalInfo
+diff --git a/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/validation/validator/PrePcscDtoAdjustmentValidator.kt b/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/validation/validator/PrePcscDtoAdjustmentValidator.kt
+index 728b6338..013c3f30 100644
+--- a/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/validation/validator/PrePcscDtoAdjustmentValidator.kt
++++ b/src/main/kotlin/uk/gov/justice/digital/hmpps/calculatereleasedatesapi/validation/validator/PrePcscDtoAdjustmentValidator.kt
+@@ -2,10 +2,9 @@ package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.validat
+ 
+ import org.springframework.stereotype.Component
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.adjustmentsapi.model.AdjustmentDto
+-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.SentenceType
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.CalculationSourceData
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.SentenceCalculationType
+-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.ImportantDates.PCSC_COMMENCEMENT_DATE
++import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.isPrePcscDtoWithDeductions
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.ValidationCode
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.ValidationMessage
+ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.ValidationOrder
+@@ -18,12 +17,14 @@ class PrePcscDtoAdjustmentValidator : PreCalculationSourceDataValidator {
+     val adjustments = mutableSetOf<String>()
+     val remandAndTaggedBail = getRemandAndTaggedBail(sourceData)
+ 
++    // Every adjustment in this list is remand or tagged bail
+     remandAndTaggedBail.forEach { adjustment ->
+       val sentence = sourceData.sentenceAndOffences.firstOrNull { it.sentenceSequence == adjustment.sentenceSequence }
+       if (sentence != null &&
+-        SentenceCalculationType.from(sentence.sentenceCalculationType).sentenceType == SentenceType.DetentionAndTrainingOrder &&
+-        sentence.sentenceDate.isBefore(
+-          PCSC_COMMENCEMENT_DATE,
++        isPrePcscDtoWithDeductions(
++          sentenceType = SentenceCalculationType.from(sentence.sentenceCalculationType).sentenceType,
++          sentenceDate = sentence.sentenceDate,
++          hasRemandOrTaggedBail = true,
+         )
+       ) {
+         adjustments.add(adjustment.type)

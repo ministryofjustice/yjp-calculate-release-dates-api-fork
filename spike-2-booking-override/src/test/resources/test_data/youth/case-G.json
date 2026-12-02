@@ -1,0 +1,116 @@
+{
+  "case": "G",
+  "yjpApiStatus": 200,
+  "request": {
+    "offenderName": "Test Child",
+    "remandAdjustment": {
+      "name": "remand",
+      "startDate": "2025-12-01"
+    },
+    "erdEligible": true,
+    "inputIndividualSentences": [
+      {
+        "from": "2026-05-01",
+        "durationMonths": 4
+      }
+    ]
+  },
+  "yjpApiResponse": {
+    "calculatedTerms": [
+      {
+        "inputSentence": {
+          "from": "2026-05-01",
+          "durationMonths": 4
+        },
+        "totalDaysInTerm": 123,
+        "totalDaysMTD": 62,
+        "sled": {
+          "data": "2026-08-31",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "message": "123 days from the beginning of the sentence (1 May 2026)"
+          }
+        },
+        "mtd": {
+          "data": "2026-07-01",
+          "metadata": {
+            "dayOfWeek": "Wednesday",
+            "message": "62 days (custodial period) from the beginning of the sentence (1 May 2026)"
+          }
+        }
+      }
+    ],
+    "effectiveDates": {
+      "totalNumberOfRemandAndTaggedBailDays": 151,
+      "sled": {
+        "data": "2026-05-01",
+        "metadata": {
+          "dayOfWeek": "Friday",
+          "status": "collapsed-unused",
+          "message": "Date was collapsed to sentence date, with 89 unused days "
+        }
+      },
+      "mtd": {
+        "data": "2026-05-01",
+        "metadata": {
+          "dayOfWeek": "Friday",
+          "status": "collapsed-unused",
+          "message": "Date was collapsed to sentence date, with 89 unused days "
+        }
+      },
+      "TUSED": "1970-01-01"
+    },
+    "effectiveDatesPastAdjustments": [
+      {
+        "adjustmentReason": "remand",
+        "adjustmentParameters": {
+          "name": "remand",
+          "startDate": "2025-12-01"
+        },
+        "pastEffectiveDates": {
+          "totalNumberOfRemandAndTaggedBailDays": 0,
+          "sled": {
+            "data": "2026-08-31",
+            "metadata": {
+              "dayOfWeek": "Monday",
+              "status": "no-adjustments-applied",
+              "message": " No adjustments applied"
+            }
+          },
+          "mtd": {
+            "data": "2026-07-01",
+            "metadata": {
+              "dayOfWeek": "Wednesday",
+              "status": "no-adjustments-applied",
+              "message": " No adjustments applied"
+            }
+          },
+          "TUSED": "1970-01-01"
+        }
+      }
+    ],
+    "ltd": {
+      "data": 0,
+      "metadata": {
+        "status": "not_calculated",
+        "message": "Not applicable for DTOs with terms less than 8 months"
+      }
+    },
+    "etd": {
+      "data": 0,
+      "metadata": {
+        "status": "not_calculated",
+        "message": "Not applicable for DTOs with terms less than 8 months"
+      }
+    },
+    "erd": {
+      "data": 0,
+      "metadata": {
+        "status": "not_calculated",
+        "message": "Not applicable for DTOs with terms less than 8 months"
+      }
+    },
+    "unusedAdjustmentDays": 89,
+    "remandPeriodDays": 151
+  }
+}

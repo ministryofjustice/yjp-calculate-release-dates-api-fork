@@ -1,0 +1,87 @@
+{
+  "case": "E",
+  "yjpApiStatus": 200,
+  "request": {
+    "offenderName": "Test Child",
+    "erdEligible": true,
+    "inputIndividualSentences": [
+      {
+        "from": "2026-01-15",
+        "durationMonths": 12
+      }
+    ]
+  },
+  "yjpApiResponse": {
+    "calculatedTerms": [
+      {
+        "inputSentence": {
+          "from": "2026-01-15",
+          "durationMonths": 12
+        },
+        "totalDaysInTerm": 365,
+        "totalDaysMTD": 183,
+        "sled": {
+          "data": "2027-01-14",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "message": "365 days from the beginning of the sentence (15 January 2026)"
+          }
+        },
+        "mtd": {
+          "data": "2026-07-16",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "message": "183 days (custodial period) from the beginning of the sentence (15 January 2026)"
+          }
+        }
+      }
+    ],
+    "effectiveDates": {
+      "totalNumberOfRemandAndTaggedBailDays": 0,
+      "sled": {
+        "data": "2027-01-14",
+        "metadata": {
+          "dayOfWeek": "Thursday",
+          "status": "no-adjustments-applied",
+          "message": " No adjustments applied"
+        }
+      },
+      "mtd": {
+        "data": "2026-07-16",
+        "metadata": {
+          "dayOfWeek": "Thursday",
+          "status": "no-adjustments-applied",
+          "message": " No adjustments applied"
+        }
+      },
+      "TUSED": "1970-01-01"
+    },
+    "effectiveDatesPastAdjustments": [],
+    "ltd": {
+      "data": "2026-08-16",
+      "metadata": {
+        "status": "1_month",
+        "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+        "dayOfWeek": "Sunday"
+      }
+    },
+    "etd": {
+      "data": "2026-06-16",
+      "metadata": {
+        "status": "1_month",
+        "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+        "dayOfWeek": "Tuesday"
+      }
+    },
+    "erd": {
+      "data": "2026-06-16",
+      "metadata": {
+        "status": "1_month",
+        "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+        "dayOfWeek": "Tuesday"
+      }
+    },
+    "unusedAdjustmentDays": 0,
+    "remandPeriodDays": 0
+  }
+}

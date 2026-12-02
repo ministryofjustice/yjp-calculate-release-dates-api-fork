@@ -1,0 +1,150 @@
+{
+  "case": "H",
+  "yjpApiStatus": 200,
+  "request": {
+    "offenderName": "Test Child",
+    "remandAdjustment": {
+      "name": "remand",
+      "startDate": "2026-01-02"
+    },
+    "taggedBailAdjustment": {
+      "name": "taggedBail",
+      "days": 10
+    },
+    "erdEligible": true,
+    "inputIndividualSentences": [
+      {
+        "from": "2026-02-01",
+        "durationMonths": 24
+      }
+    ]
+  },
+  "yjpApiResponse": {
+    "calculatedTerms": [
+      {
+        "inputSentence": {
+          "from": "2026-02-01",
+          "durationMonths": 24
+        },
+        "totalDaysInTerm": 730,
+        "totalDaysMTD": 365,
+        "sled": {
+          "data": "2028-01-31",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "message": "730 days from the beginning of the sentence (1 February 2026)"
+          }
+        },
+        "mtd": {
+          "data": "2027-01-31",
+          "metadata": {
+            "dayOfWeek": "Sunday",
+            "message": "365 days (custodial period) from the beginning of the sentence (1 February 2026)"
+          }
+        }
+      }
+    ],
+    "effectiveDates": {
+      "totalNumberOfRemandAndTaggedBailDays": 40,
+      "sled": {
+        "data": "2027-12-22",
+        "metadata": {
+          "dayOfWeek": "Wednesday",
+          "status": "applied",
+          "message": "31 January 2028 minus 40 days"
+        }
+      },
+      "mtd": {
+        "data": "2026-12-22",
+        "metadata": {
+          "dayOfWeek": "Tuesday",
+          "status": "applied",
+          "message": "31 January 2027 minus 40 days"
+        }
+      },
+      "TUSED": "1970-01-01"
+    },
+    "effectiveDatesPastAdjustments": [
+      {
+        "adjustmentReason": "remand",
+        "adjustmentParameters": {
+          "name": "remand",
+          "startDate": "2026-01-02"
+        },
+        "pastEffectiveDates": {
+          "totalNumberOfRemandAndTaggedBailDays": 0,
+          "sled": {
+            "data": "2028-01-31",
+            "metadata": {
+              "dayOfWeek": "Monday",
+              "status": "no-adjustments-applied",
+              "message": " No adjustments applied"
+            }
+          },
+          "mtd": {
+            "data": "2027-01-31",
+            "metadata": {
+              "dayOfWeek": "Sunday",
+              "status": "no-adjustments-applied",
+              "message": " No adjustments applied"
+            }
+          },
+          "TUSED": "1970-01-01"
+        }
+      },
+      {
+        "adjustmentReason": "taggedBail",
+        "adjustmentParameters": {
+          "name": "taggedBail",
+          "days": 10
+        },
+        "pastEffectiveDates": {
+          "totalNumberOfRemandAndTaggedBailDays": 30,
+          "sled": {
+            "data": "2028-01-01",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "status": "applied",
+              "message": "31 January 2028 minus 30 days"
+            }
+          },
+          "mtd": {
+            "data": "2027-01-01",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "status": "applied",
+              "message": "31 January 2027 minus 30 days"
+            }
+          },
+          "TUSED": "1970-01-01"
+        }
+      }
+    ],
+    "ltd": {
+      "data": "2027-02-22",
+      "metadata": {
+        "status": "2_months",
+        "message": "2 months away from the MTD for DTOs with terms over 18 months",
+        "dayOfWeek": "Monday"
+      }
+    },
+    "etd": {
+      "data": "2026-10-22",
+      "metadata": {
+        "status": "2_months",
+        "message": "2 months away from the MTD for DTOs with terms over 18 months",
+        "dayOfWeek": "Thursday"
+      }
+    },
+    "erd": {
+      "data": "2026-10-22",
+      "metadata": {
+        "status": "2_months",
+        "message": "2 months away from the MTD for DTOs with terms over 18 months",
+        "dayOfWeek": "Thursday"
+      }
+    },
+    "unusedAdjustmentDays": 0,
+    "remandPeriodDays": 30
+  }
+}
