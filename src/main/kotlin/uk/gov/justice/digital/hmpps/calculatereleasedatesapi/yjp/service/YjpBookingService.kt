@@ -6,17 +6,22 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AbstractSente
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustment
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustments
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Booking
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationOutput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationUserInputs
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.DetentionAndTrainingOrderSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Duration
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offender
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.CalculationService
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Service
-class YjpBookingService {
-  fun calculate(yjpInput: YjpInput): Booking {
+class YjpBookingService(
+    private val calculationService: CalculationService 
+) {
+  fun getBooking(yjpInput: YjpInput): Booking {
     val offender = Offender(
       //CRDS uses the NOMIS prisoner number. Non needed for single DTO, might need later
       reference = UUID.randomUUID().toString(), 
@@ -100,4 +105,10 @@ class YjpBookingService {
 
     return adjustments
   }
+  
+  fun calculate (yjpInput: YjpInput) : CalculationOutput {
+        val booking = this.getBooking(yjpInput)
+        val calculationOutput = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
+        return calculationOutput
+    }
 }
