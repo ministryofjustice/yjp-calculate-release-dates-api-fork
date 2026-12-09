@@ -4,8 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 
 /**
- * YJP API's POST /calculations body (yjb-platform packages/shared-types/schemas.ts,
- * inputSentencesSchema)
+ * YJP API POST /calculations (yjb-platform packages/shared-types/schemas.ts,inputSentencesSchema)
  */
 data class YjpInput(
   val offenderName: String? = null,
