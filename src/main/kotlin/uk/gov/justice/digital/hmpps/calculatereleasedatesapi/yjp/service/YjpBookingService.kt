@@ -19,7 +19,7 @@ import java.util.UUID
 
 @Service
 class YjpBookingService(
-    private val calculationService: CalculationService 
+    private val calculationService: CalculationService //calc engine
 ) {
   fun getBooking(yjpInput: YjpInput): Booking {
     val offender = Offender(
@@ -107,7 +107,7 @@ class YjpBookingService(
   }
   
   fun calculate (yjpInput: YjpInput) : CalculationOutput {
-        val booking = this.getBooking(yjpInput)
+        val booking = getBooking(yjpInput)
         val calculationOutput = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
         return calculationOutput
     }
