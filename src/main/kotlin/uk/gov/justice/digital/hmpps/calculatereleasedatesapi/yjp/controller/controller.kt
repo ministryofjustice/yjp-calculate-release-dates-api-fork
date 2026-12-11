@@ -10,6 +10,9 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.service.YjpBook
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Booking
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationOutput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationSentenceUserInput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationUserInputs
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.UserInputType
 
 @RestController
 @RequestMapping("yjp/dto", produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -19,6 +22,8 @@ class YJPDtoCalculationController(
     @PostMapping("/calculations")
     @PreAuthorize("hasRole('CALCULATE_RELEASE_DATES__YOUTH_DTO__RW')")
     // Builds booking object, passes it to calculation engine, returns output
-    fun calculate(@RequestBody req: YjpInput): CalculationOutput = yjpDtoCalculationService.calculate(req)
+    fun calculate(@RequestBody req: YjpInput): CalculationOutput {
+        return yjpDtoCalculationService.calculate(req)
+    }
 }
 

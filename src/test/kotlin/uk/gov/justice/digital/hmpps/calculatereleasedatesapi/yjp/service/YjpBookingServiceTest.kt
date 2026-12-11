@@ -20,7 +20,7 @@ import java.time.LocalDate
  * Uses the REAL calculation engine. SpringTestBase (as used by CalculationExampleTests) builds the whole
  * CalculationService graph with no database; only BankHolidayService is mocked, with the default bank holidays.
  */
-class YjpBookingServiceTest2 : SpringTestBase() {
+class YjpBookingServiceTest : SpringTestBase() {
 
   @Autowired
   private lateinit var calculationService: CalculationService
