@@ -184,6 +184,10 @@ val models = listOf(
 tasks {
   withType<Test> {
     maxHeapSize = "1g"
+
+    testLogging {
+      showStandardStreams = project.hasProperty("showTestOutput")
+    }
   }
   withType<KotlinCompile> {
     dependsOn(models.map { it.name })
