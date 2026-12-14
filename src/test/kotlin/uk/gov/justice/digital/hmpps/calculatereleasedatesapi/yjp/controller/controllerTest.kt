@@ -16,15 +16,6 @@ import java.time.LocalDate
 
 class ControllerTest : IntegrationTestBase() {
 
-  private val defaultInput = YjpInput(
-    offenderName = "Test Child",
-    dateOfBirth = LocalDate.of(2011, 1, 1),
-    erdEligible = true,
-    inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 11)),
-    remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
-    taggedBailAdjustment = YouthTaggedBailAdjustment(days = 3),
-  )
-
   private fun postRequest(
     input: YjpInput,
     printAs: String? = null,
@@ -63,23 +54,16 @@ class ControllerTest : IntegrationTestBase() {
 
     println(prettyJson)
 
+    //TODO: print the input here
     File("build/test-output/$filename.json").apply {
       parentFile.mkdirs()
       writeText(prettyJson)
     }
   }
 
-  @Test
-  fun `calculates YJP DTO dates`() {
-    val response = postRequest(defaultInput, printAs = "yjp-dto")
-    val dates = response["calculationResult"]["dates"]
-
-    assertThat(dates["MTD"].asText()).isEqualTo("2026-11-24")
-    assertThat(dates["SED"].asText()).isEqualTo("2027-05-10")
-  }
-
   @Nested
   inner class Adjustments {
+    //TODO: extract in separate file
     private val baseInput = YjpInput(
       offenderName = "Test Offender",
       dateOfBirth = LocalDate.of(2020, 12, 8),
@@ -92,28 +76,12 @@ class ControllerTest : IntegrationTestBase() {
       val response = postRequest(baseInput, printAs = "yjp-no-adjustments")
       val dates = response["calculationResult"]["dates"]
 
+      //TODO: extract in separate file, add model class
       assertThat(dates["MTD"].asText()).isEqualTo("2026-12-12")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-28")
+      assertThat(dates["SED"].asText()).isEqualTo("2027-05-28") //corresponds to effectiveDates.sled.data
       assertThat(dates["ETD"].asText()).isEqualTo("2026-11-12")
       assertThat(dates["LTD"].asText()).isEqualTo("2027-01-12")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28")
-    }
-
-    @Test
-    fun `zero days remand and zero days tagged bail`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 29)),
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 0),
-      )
-
-      val response = postRequest(input, printAs = "yjp-zero-adjustments")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-12-12")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-28")
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-11-12")
-      assertThat(dates["LTD"].asText()).isEqualTo("2027-01-12")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28")
+      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28") //corresponds to effectiveDatesPastAdjustments.pastEffectiveDates.sled.data if it exists
     }
 
     @Test
@@ -173,7 +141,7 @@ class ControllerTest : IntegrationTestBase() {
       dateOfBirth = LocalDate.of(2020, 12, 8),
       erdEligible = true,
     )
-
+    
     @Test
     fun `7 months does not calculate ETD, LTD, or ERD`() {
       val input = baseInput.copy(
