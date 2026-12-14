@@ -12,21 +12,21 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.DetentionAndT
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Duration
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offender
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.CalculationService
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Service
 class YjpBookingService(
-    private val calculationService: CalculationService //calc engine
+  private val calculationService: CalculationService, // calc engine
 ) {
   fun getBooking(yjpInput: YjpInput): Booking {
     val offender = Offender(
-      //CRDS uses the NOMIS prisoner number. Non needed for single DTO, might need later
-      reference = UUID.randomUUID().toString(), 
+      // CRDS uses the NOMIS prisoner number. Non needed for single DTO, might need later
+      reference = UUID.randomUUID().toString(),
       dateOfBirth = yjpInput.dateOfBirth,
-      isActiveSexOffender = false, //how are we getting this
+      isActiveSexOffender = false, // how are we getting this
     )
     val dtoSentencesList = createAbstractSentence(yjpInput)
     val adjustments = createAdjustments(yjpInput)
@@ -35,21 +35,22 @@ class YjpBookingService(
 
   fun createAbstractSentence(yjpInput: YjpInput): List<AbstractSentence> {
     val terms = yjpInput.inputIndividualSentences
-    val identifiers: List<UUID> = terms.map { UUID.randomUUID() } // sentence id. 
+    val identifiers: List<UUID> = terms.map { UUID.randomUUID() } // sentence id.
     // TODO(yjp) we need to think about these identifiers when we support more than one sentence:
     // - we can use consecutiveToIndex similar to pass relationships between sentences from UI
     // - we can generate our own UUIDs for  identifiers and consecutiveSentenceUUIDs to link sentences
-    
+
     return terms.mapIndexed { index, term ->
       DetentionAndTrainingOrderSentence(
         // YJP doesn't collect offence details. committedAt = null is allowed by the model.
         // The engine uses it to know which sentences run one after anothe for non DTO sentences
         offence = Offence(committedAt = null),
-            
+
         duration = Duration(mapOf(ChronoUnit.MONTHS to term.durationMonths.toLong())),
         sentencedAt = term.from,
         identifier = identifiers[index],
-        consecutiveSentenceUUIDs = term.consecutiveToIndex?.let { listOf(identifiers[it]) } ?: listOf(), //not needed for now
+        consecutiveSentenceUUIDs = term.consecutiveToIndex?.let { listOf(identifiers[it]) }
+          ?: listOf(), // not needed for now
         lineSequence = index + 1,
       )
     }
@@ -105,10 +106,10 @@ class YjpBookingService(
 
     return adjustments
   }
-  
-  fun calculate (yjpInput: YjpInput) : CalculationOutput {
-        val booking = getBooking(yjpInput)
-        val calculationOutput = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
-        return calculationOutput
-    }
+
+  fun calculate(yjpInput: YjpInput): CalculationOutput {
+    val booking = getBooking(yjpInput)
+    val calculationOutput = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
+    return calculationOutput
+  }
 }
