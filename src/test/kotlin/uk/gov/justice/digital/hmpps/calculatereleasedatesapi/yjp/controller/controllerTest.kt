@@ -7,24 +7,20 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.test.web.reactive.server.WebTestClient
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.integration.IntegrationTestBase
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.controller.ControllerTestFixtures.Adjustments
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.controller.ControllerTestFixtures.CollapsedDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.controller.ControllerTestFixtures.TermBoundariesAndEarlyRelease
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YouthDtoSentence
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YouthRemandAdjustment
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YouthTaggedBailAdjustment
 import java.io.File
-import java.time.LocalDate
 
 class ControllerTest : IntegrationTestBase() {
 
-  private fun postRequest(
-    input: YjpInput,
-    printAs: String? = null,
-  ): JsonNode {
+    private fun postCalculation(testCase: YjpTestCase): JsonNode {
     val bodySpec = webTestClient.post()
       .uri("/yjp/dto/calculations")
       .contentType(MediaType.APPLICATION_JSON)
       .accept(MediaType.APPLICATION_JSON)
-      .bodyValue(input)
+      .bodyValue(testCase.input)
       .headers(
         setAuthorisation(
           roles = listOf("ROLE_CALCULATE_RELEASE_DATES__YOUTH_DTO__RW"),
@@ -34,125 +30,99 @@ class ControllerTest : IntegrationTestBase() {
       .expectStatus().isOk
       .expectBody()
 
-    if (printAs != null) {
-      bodySpec.print(printAs)
-    }
+    bodySpec.print(testCase.printAs, testCase.input)
 
     val bytes = bodySpec.returnResult().responseBody!!
-    return objectMapper.readTree(bytes)
+    return objectMapper.readTree(bytes)["calculationResult"]["dates"]
   }
 
   private fun WebTestClient.BodyContentSpec.print(
     filename: String,
+    input: YjpInput,
   ): WebTestClient.BodyContentSpec = consumeWith { response ->
-    val json = response.responseBody!!
+    val responseJson = response.responseBody!!
       .toString(Charsets.UTF_8)
+
+    val combinedNode = objectMapper.createObjectNode().apply {
+      set<JsonNode>("input", objectMapper.valueToTree(input))
+      set<JsonNode>("output", objectMapper.readTree(responseJson))
+    }
 
     val prettyJson = objectMapper
       .writerWithDefaultPrettyPrinter()
-      .writeValueAsString(objectMapper.readTree(json))
+      .writeValueAsString(combinedNode)
 
     println(prettyJson)
 
-    //TODO: print the input here
     File("build/test-output/$filename.json").apply {
       parentFile.mkdirs()
       writeText(prettyJson)
     }
   }
 
+
   @Nested
-  inner class Adjustments {
-    //TODO: extract in separate file
-    private val baseInput = YjpInput(
-      offenderName = "Test Offender",
-      dateOfBirth = LocalDate.of(2020, 12, 8),
-      erdEligible = true,
-      inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 11)),
-    )
+  inner class AdjustmentsTests {
 
     @Test
     fun `no adjustments`() {
-      val response = postRequest(baseInput, printAs = "yjp-no-adjustments")
-      val dates = response["calculationResult"]["dates"]
+      val testCase = Adjustments.noAdjustments
+      val dates = postCalculation(testCase)
 
-      //TODO: extract in separate file, add model class
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-12-12")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-28") //corresponds to effectiveDates.sled.data
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-11-12")
-      assertThat(dates["LTD"].asText()).isEqualTo("2027-01-12")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28") //corresponds to effectiveDatesPastAdjustments.pastEffectiveDates.sled.data if it exists
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
+      assertThat(dates["ETD"].asText()).isEqualTo(testCase.expected.etd)
+      assertThat(dates["LTD"].asText()).isEqualTo(testCase.expected.ltd)
+      assertThat(dates["ESED"].asText()).isEqualTo(testCase.expected.esed)
     }
 
     @Test
     fun `remand only`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)), // 15 days
-      )
+      val testCase = Adjustments.remandOnly
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-remand-only")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-11-27")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-13")
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-10-27")
-      assertThat(dates["LTD"].asText()).isEqualTo("2026-12-27")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
+      assertThat(dates["ETD"].asText()).isEqualTo(testCase.expected.etd)
+      assertThat(dates["LTD"].asText()).isEqualTo(testCase.expected.ltd)
+      assertThat(dates["ESED"].asText()).isEqualTo(testCase.expected.esed)
     }
 
     @Test
     fun `tagged bail only`() {
-      val input = baseInput.copy(
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 15),
-      )
+      val testCase = Adjustments.taggedBailOnly
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-tagged-bail-only")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-11-27")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-13")
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-10-27")
-      assertThat(dates["LTD"].asText()).isEqualTo("2026-12-27")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
+      assertThat(dates["ETD"].asText()).isEqualTo(testCase.expected.etd)
+      assertThat(dates["LTD"].asText()).isEqualTo(testCase.expected.ltd)
+      assertThat(dates["ESED"].asText()).isEqualTo(testCase.expected.esed)
     }
 
     @Test
     fun `combined remand and tagged bail`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)), // 15 days
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 4),
-      )
+      val testCase = Adjustments.combinedRemandAndTaggedBail
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-combined-remand-and-tagged-bail")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-11-23")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-09")
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-10-23")
-      assertThat(dates["LTD"].asText()).isEqualTo("2026-12-23")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-05-28")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
+      assertThat(dates["ETD"].asText()).isEqualTo(testCase.expected.etd)
+      assertThat(dates["LTD"].asText()).isEqualTo(testCase.expected.ltd)
+      assertThat(dates["ESED"].asText()).isEqualTo(testCase.expected.esed)
     }
   }
 
   @Nested
-  inner class TermBoundariesAndEarlyRelease {
-    private val baseInput = YjpInput(
-      offenderName = "Test Offender",
-      dateOfBirth = LocalDate.of(2020, 12, 8),
-      erdEligible = true,
-    )
-    
+  inner class TermBoundariesAndEarlyReleaseTests {
+
     @Test
     fun `7 months does not calculate ETD, LTD, or ERD`() {
-      val input = baseInput.copy(
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 7)),
-      )
+      val testCase = TermBoundariesAndEarlyRelease.sevenMonthsNoEarlyRelease
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-7-months-no-early-release")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-10-13")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-01-28")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
       assertThat(dates.has("ETD")).isFalse()
       assertThat(dates.has("LTD")).isFalse()
       assertThat(dates.has("ERSED")).isFalse()
@@ -160,93 +130,59 @@ class ControllerTest : IntegrationTestBase() {
 
     @Test
     fun `8 months calculates ETD, LTD, and ERD`() {
-      val input = baseInput.copy(
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 8)),
-      )
+      val testCase = TermBoundariesAndEarlyRelease.eightMonthsWithEarlyRelease
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-8-months-with-early-release")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-10-29")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-02-28")
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-09-29")
-      assertThat(dates["LTD"].asText()).isEqualTo("2026-11-29")
-      assertThat(dates["ESED"].asText()).isEqualTo("2027-02-28")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
+      assertThat(dates["ETD"].asText()).isEqualTo(testCase.expected.etd)
+      assertThat(dates["LTD"].asText()).isEqualTo(testCase.expected.ltd)
+      assertThat(dates["ESED"].asText()).isEqualTo(testCase.expected.esed)
     }
 
     @Test
     fun `11 months not ERD eligible omits ERD`() {
-      val input = baseInput.copy(
-        erdEligible = false,
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 11)),
-      )
+      val testCase = TermBoundariesAndEarlyRelease.elevenMonthsNotErdEligible
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-11-months-not-erd-eligible")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-12-12")
-      assertThat(dates["SED"].asText()).isEqualTo("2027-05-28")
-      assertThat(dates["ETD"].asText()).isEqualTo("2026-11-12")
-      assertThat(dates["LTD"].asText()).isEqualTo("2027-01-12")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
+      assertThat(dates["ETD"].asText()).isEqualTo(testCase.expected.etd)
+      assertThat(dates["LTD"].asText()).isEqualTo(testCase.expected.ltd)
       assertThat(dates.has("ERD")).isFalse()
     }
   }
 
   @Nested
-  inner class CollapsedDates {
-    private val baseInput = YjpInput(
-      offenderName = "Test Offender",
-      dateOfBirth = LocalDate.of(2020, 12, 8),
-      erdEligible = true,
-      inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 1), durationMonths = 4)),
-    )
+  inner class CollapsedDatesTests {
 
     @Test
     fun `MTD collapses when adjustments exceed custodial period`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 3, 23)), // 70 days
-      )
+      val testCase = CollapsedDates.mtdCollapsed
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-mtd-collapsed")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-06-01")
-      assertThat(dates["SED"].asText()).isEqualTo("2026-07-31")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
     }
 
     @Test
     fun `both MTD and SED collapse when adjustments exceed full term`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 1, 27)), // 125 days
-      )
+      val testCase = CollapsedDates.mtdAndSedCollapsed
+      val dates = postCalculation(testCase)
 
-      val response = postRequest(input, printAs = "yjp-mtd-and-sed-collapsed")
-      val dates = response["calculationResult"]["dates"]
-
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-06-01")
-      assertThat(dates["SED"].asText()).isEqualTo("2026-07-31")
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
     }
 
     @Test
     fun `9 months with collapsed MTD suppresses ETD and LTD`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 1, 1)), // 151 days
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 1), durationMonths = 9)),
-      )
-      val response = postRequest(input, printAs = "yjp-9-months-mtd-collapsed")
-      val dates = response["calculationResult"]["dates"]
-      assertThat(dates["MTD"].asText()).isEqualTo("2026-06-01")
-      assertThat(dates["SED"].asText()).isEqualTo("2026-10-14")
+      val testCase = CollapsedDates.nineMonthsMtdCollapsed
+      val dates = postCalculation(testCase)
+
+      assertThat(dates["MTD"].asText()).isEqualTo(testCase.expected.mtd)
+      assertThat(dates["SED"].asText()).isEqualTo(testCase.expected.sed)
       assertThat(dates.has("ETD")).isFalse()
       assertThat(dates.has("LTD")).isFalse()
     }
   }
-
-  /*
-Leap-year calculations - Effect it has on dates
-End-of-month calculation	eg 31 Jan
-No sentences
-Invalid duration - for later validation
-Invalid remand, eg Remand starts after - for later validation
-   */
 }

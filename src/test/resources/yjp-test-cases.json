@@ -1,0 +1,1856 @@
+[
+  {
+    "name": "11 months from 2026-06-29, no adjustments",
+    "source": "apps/api/routes/sentenceCalculator.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 0,
+        "sled": {
+          "data": "2027-05-28",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "mtd": {
+          "data": "2026-12-12",
+          "metadata": {
+            "dayOfWeek": "Saturday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [],
+      "ltd": {
+        "data": "2027-01-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "etd": {
+        "data": "2026-11-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Thursday"
+        }
+      },
+      "erd": {
+        "data": "2026-11-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Thursday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 0
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, remand starting on the sentence date (0 days) and 0 days tagged bail",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-06-29"
+      },
+      "taggedBailAdjustment": {
+        "name": "taggedBail",
+        "days": 0
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 0,
+        "sled": {
+          "data": "2027-05-28",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "mtd": {
+          "data": "2026-12-12",
+          "metadata": {
+            "dayOfWeek": "Saturday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [],
+      "ltd": {
+        "data": "2027-01-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "etd": {
+        "data": "2026-11-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Thursday"
+        }
+      },
+      "erd": {
+        "data": "2026-11-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Thursday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 0
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, 15 days remand",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-06-14"
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 15,
+        "sled": {
+          "data": "2027-05-13",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "status": "applied",
+            "message": "28 May 2027 minus 15 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-11-27",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "applied",
+            "message": "12 December 2026 minus 15 days"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-06-14"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-05-28",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-12-12",
+              "metadata": {
+                "dayOfWeek": "Saturday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": "2026-12-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Sunday"
+        }
+      },
+      "etd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "erd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 15
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, 15 days tagged bail",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "taggedBailAdjustment": {
+        "name": "taggedBail",
+        "days": 15
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 15,
+        "sled": {
+          "data": "2027-05-13",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "status": "applied",
+            "message": "28 May 2027 minus 15 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-11-27",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "applied",
+            "message": "12 December 2026 minus 15 days"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "taggedBail",
+          "adjustmentParameters": {
+            "name": "taggedBail",
+            "days": 15
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-05-28",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-12-12",
+              "metadata": {
+                "dayOfWeek": "Saturday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": "2026-12-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Sunday"
+        }
+      },
+      "etd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "erd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 0
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, 15 days remand and 4 days tagged bail",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-06-14"
+      },
+      "taggedBailAdjustment": {
+        "name": "taggedBail",
+        "days": 4
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 19,
+        "sled": {
+          "data": "2027-05-09",
+          "metadata": {
+            "dayOfWeek": "Sunday",
+            "status": "applied",
+            "message": "28 May 2027 minus 19 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-11-23",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "applied",
+            "message": "12 December 2026 minus 19 days"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-06-14"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-05-28",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-12-12",
+              "metadata": {
+                "dayOfWeek": "Saturday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        },
+        {
+          "adjustmentReason": "taggedBail",
+          "adjustmentParameters": {
+            "name": "taggedBail",
+            "days": 4
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 15,
+            "sled": {
+              "data": "2027-05-13",
+              "metadata": {
+                "dayOfWeek": "Thursday",
+                "status": "applied",
+                "message": "28 May 2027 minus 15 days"
+              }
+            },
+            "mtd": {
+              "data": "2026-11-27",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "applied",
+                "message": "12 December 2026 minus 15 days"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": "2026-12-23",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Wednesday"
+        }
+      },
+      "etd": {
+        "data": "2026-10-23",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Friday"
+        }
+      },
+      "erd": {
+        "data": "2026-10-23",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Friday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 15
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, 10 days remand and 5 days tagged bail",
+    "source": "apps/api/routes/sentenceCalculator.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-06-19"
+      },
+      "taggedBailAdjustment": {
+        "name": "taggedBail",
+        "days": 5
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 15,
+        "sled": {
+          "data": "2027-05-13",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "status": "applied",
+            "message": "28 May 2027 minus 15 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-11-27",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "applied",
+            "message": "12 December 2026 minus 15 days"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-06-19"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-05-28",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-12-12",
+              "metadata": {
+                "dayOfWeek": "Saturday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        },
+        {
+          "adjustmentReason": "taggedBail",
+          "adjustmentParameters": {
+            "name": "taggedBail",
+            "days": 5
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 10,
+            "sled": {
+              "data": "2027-05-18",
+              "metadata": {
+                "dayOfWeek": "Tuesday",
+                "status": "applied",
+                "message": "28 May 2027 minus 10 days"
+              }
+            },
+            "mtd": {
+              "data": "2026-12-02",
+              "metadata": {
+                "dayOfWeek": "Wednesday",
+                "status": "applied",
+                "message": "12 December 2026 minus 10 days"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": "2026-12-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Sunday"
+        }
+      },
+      "etd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "erd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 10
+    }
+  },
+  {
+    "name": "4 months from 2026-06-01, 50 days remand",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-04-12"
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-01",
+          "durationMonths": 4,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-01",
+            "durationMonths": 4
+          },
+          "totalDaysInTerm": 122,
+          "totalDaysMTD": 61,
+          "sled": {
+            "data": "2026-09-30",
+            "metadata": {
+              "dayOfWeek": "Wednesday",
+              "message": "122 days from the beginning of the sentence (1 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-07-31",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "61 days (custodial period) from the beginning of the sentence (1 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 50,
+        "sled": {
+          "data": "2026-08-11",
+          "metadata": {
+            "dayOfWeek": "Tuesday",
+            "status": "applied",
+            "message": "30 September 2026 minus 50 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-06-11",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "status": "applied",
+            "message": "31 July 2026 minus 50 days"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-04-12"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2026-09-30",
+              "metadata": {
+                "dayOfWeek": "Wednesday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-07-31",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 50
+    }
+  },
+  {
+    "name": "4 months from 2026-06-01, 70 days remand (MTD collapses, 9 days unused)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-03-23"
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-01",
+          "durationMonths": 4,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-01",
+            "durationMonths": 4
+          },
+          "totalDaysInTerm": 122,
+          "totalDaysMTD": 61,
+          "sled": {
+            "data": "2026-09-30",
+            "metadata": {
+              "dayOfWeek": "Wednesday",
+              "message": "122 days from the beginning of the sentence (1 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-07-31",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "61 days (custodial period) from the beginning of the sentence (1 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 70,
+        "sled": {
+          "data": "2026-07-22",
+          "metadata": {
+            "dayOfWeek": "Wednesday",
+            "status": "applied",
+            "message": "30 September 2026 minus 70 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-06-01",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "collapsed-unused",
+            "message": "Date was collapsed to sentence date, with 9 unused days "
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-03-23"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2026-09-30",
+              "metadata": {
+                "dayOfWeek": "Wednesday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-07-31",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "unusedAdjustmentDays": 9,
+      "remandPeriodDays": 70
+    }
+  },
+  {
+    "name": "4 months from 2026-06-01, 125 days remand (SLED and MTD collapse, 64 days unused)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-01-27"
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-01",
+          "durationMonths": 4,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-01",
+            "durationMonths": 4
+          },
+          "totalDaysInTerm": 122,
+          "totalDaysMTD": 61,
+          "sled": {
+            "data": "2026-09-30",
+            "metadata": {
+              "dayOfWeek": "Wednesday",
+              "message": "122 days from the beginning of the sentence (1 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-07-31",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "61 days (custodial period) from the beginning of the sentence (1 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 125,
+        "sled": {
+          "data": "2026-06-01",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "collapsed-unused",
+            "message": "Date was collapsed to sentence date, with 64 unused days "
+          }
+        },
+        "mtd": {
+          "data": "2026-06-01",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "collapsed-unused",
+            "message": "Date was collapsed to sentence date, with 64 unused days "
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-01-27"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2026-09-30",
+              "metadata": {
+                "dayOfWeek": "Wednesday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-07-31",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "unusedAdjustmentDays": 64,
+      "remandPeriodDays": 125
+    }
+  },
+  {
+    "name": "4 months from 2026-06-01, 50 days remand and 20 days tagged bail (MTD collapses, 9 days unused)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-04-12"
+      },
+      "taggedBailAdjustment": {
+        "name": "taggedBail",
+        "days": 20
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-01",
+          "durationMonths": 4,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-01",
+            "durationMonths": 4
+          },
+          "totalDaysInTerm": 122,
+          "totalDaysMTD": 61,
+          "sled": {
+            "data": "2026-09-30",
+            "metadata": {
+              "dayOfWeek": "Wednesday",
+              "message": "122 days from the beginning of the sentence (1 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-07-31",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "61 days (custodial period) from the beginning of the sentence (1 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 70,
+        "sled": {
+          "data": "2026-07-22",
+          "metadata": {
+            "dayOfWeek": "Wednesday",
+            "status": "applied",
+            "message": "30 September 2026 minus 70 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-06-01",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "collapsed-unused",
+            "message": "Date was collapsed to sentence date, with 9 unused days "
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-04-12"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2026-09-30",
+              "metadata": {
+                "dayOfWeek": "Wednesday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-07-31",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        },
+        {
+          "adjustmentReason": "taggedBail",
+          "adjustmentParameters": {
+            "name": "taggedBail",
+            "days": 20
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 50,
+            "sled": {
+              "data": "2026-08-11",
+              "metadata": {
+                "dayOfWeek": "Tuesday",
+                "status": "applied",
+                "message": "30 September 2026 minus 50 days"
+              }
+            },
+            "mtd": {
+              "data": "2026-06-11",
+              "metadata": {
+                "dayOfWeek": "Thursday",
+                "status": "applied",
+                "message": "31 July 2026 minus 50 days"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "unusedAdjustmentDays": 9,
+      "remandPeriodDays": 50
+    }
+  },
+  {
+    "name": "9 months from 2026-06-01, 151 days remand (MTD collapses, no ETD or LTD)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-01-01"
+      },
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-01",
+          "durationMonths": 9,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-01",
+            "durationMonths": 9
+          },
+          "totalDaysInTerm": 273,
+          "totalDaysMTD": 137,
+          "sled": {
+            "data": "2027-02-28",
+            "metadata": {
+              "dayOfWeek": "Sunday",
+              "message": "273 days from the beginning of the sentence (1 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-10-15",
+            "metadata": {
+              "dayOfWeek": "Thursday",
+              "message": "137 days (custodial period) from the beginning of the sentence (1 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 151,
+        "sled": {
+          "data": "2026-09-30",
+          "metadata": {
+            "dayOfWeek": "Wednesday",
+            "status": "applied",
+            "message": "28 February 2027 minus 151 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-06-01",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "collapsed-unused",
+            "message": "Date was collapsed to sentence date, with 14 unused days "
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-01-01"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-02-28",
+              "metadata": {
+                "dayOfWeek": "Sunday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-10-15",
+              "metadata": {
+                "dayOfWeek": "Thursday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "unusedAdjustmentDays": 14,
+      "remandPeriodDays": 151
+    }
+  },
+  {
+    "name": "8 months from 2026-06-29, eligible for early release (ETD, LTD and ERD calculated)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 8,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 8
+          },
+          "totalDaysInTerm": 244,
+          "totalDaysMTD": 122,
+          "sled": {
+            "data": "2027-02-27",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "244 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-10-28",
+            "metadata": {
+              "dayOfWeek": "Wednesday",
+              "message": "122 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 0,
+        "sled": {
+          "data": "2027-02-27",
+          "metadata": {
+            "dayOfWeek": "Saturday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "mtd": {
+          "data": "2026-10-28",
+          "metadata": {
+            "dayOfWeek": "Wednesday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [],
+      "ltd": {
+        "data": "2026-11-28",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Saturday"
+        }
+      },
+      "etd": {
+        "data": "2026-09-28",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Monday"
+        }
+      },
+      "erd": {
+        "data": "2026-09-28",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Monday"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 0
+    }
+  },
+  {
+    "name": "7 months from 2026-06-29, eligible for early release (ETD, LTD and ERD not calculated)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "erdEligible": true,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 7,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 7
+          },
+          "totalDaysInTerm": 214,
+          "totalDaysMTD": 107,
+          "sled": {
+            "data": "2027-01-28",
+            "metadata": {
+              "dayOfWeek": "Thursday",
+              "message": "214 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-10-13",
+            "metadata": {
+              "dayOfWeek": "Tuesday",
+              "message": "107 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 0,
+        "sled": {
+          "data": "2027-01-28",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "mtd": {
+          "data": "2026-10-13",
+          "metadata": {
+            "dayOfWeek": "Tuesday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 0
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, not eligible for early release",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts, apps/api/routes/sentenceCalculator.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "erdEligible": false,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 0,
+        "sled": {
+          "data": "2027-05-28",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "mtd": {
+          "data": "2026-12-12",
+          "metadata": {
+            "dayOfWeek": "Saturday",
+            "status": "no-adjustments-applied",
+            "message": " No adjustments applied"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [],
+      "ltd": {
+        "data": "2027-01-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "etd": {
+        "data": "2026-11-12",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Thursday"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_eligible",
+          "message": "Not eligible for early release"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 0
+    }
+  },
+  {
+    "name": "11 months from 2026-06-29, 15 days remand, not eligible for early release",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-06-14"
+      },
+      "erdEligible": false,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-29",
+          "durationMonths": 11,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-29",
+            "durationMonths": 11
+          },
+          "totalDaysInTerm": 334,
+          "totalDaysMTD": 167,
+          "sled": {
+            "data": "2027-05-28",
+            "metadata": {
+              "dayOfWeek": "Friday",
+              "message": "334 days from the beginning of the sentence (29 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-12-12",
+            "metadata": {
+              "dayOfWeek": "Saturday",
+              "message": "167 days (custodial period) from the beginning of the sentence (29 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 15,
+        "sled": {
+          "data": "2027-05-13",
+          "metadata": {
+            "dayOfWeek": "Thursday",
+            "status": "applied",
+            "message": "28 May 2027 minus 15 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-11-27",
+          "metadata": {
+            "dayOfWeek": "Friday",
+            "status": "applied",
+            "message": "12 December 2026 minus 15 days"
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-06-14"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-05-28",
+              "metadata": {
+                "dayOfWeek": "Friday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-12-12",
+              "metadata": {
+                "dayOfWeek": "Saturday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": "2026-12-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Sunday"
+        }
+      },
+      "etd": {
+        "data": "2026-10-27",
+        "metadata": {
+          "status": "1_month",
+          "message": "1 month away from the MTD for DTOs with terms from 8 to 18 months",
+          "dayOfWeek": "Tuesday"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_eligible",
+          "message": "Not eligible for early release"
+        }
+      },
+      "unusedAdjustmentDays": 0,
+      "remandPeriodDays": 15
+    }
+  },
+  {
+    "name": "9 months from 2026-06-01, 151 days remand, not eligible for early release (MTD collapses)",
+    "source": "apps/api/services/sentenceCalculator/CalculationService.test.ts",
+    "input": {
+      "offenderName": "Test Offender",
+      "dateOfBirth": "2020-12-08",
+      "remandAdjustment": {
+        "name": "remand",
+        "startDate": "2026-01-01"
+      },
+      "erdEligible": false,
+      "inputIndividualSentences": [
+        {
+          "from": "2026-06-01",
+          "durationMonths": 9,
+          "consecutiveToIndex": null
+        }
+      ]
+    },
+    "output": {
+      "calculatedTerms": [
+        {
+          "inputSentence": {
+            "from": "2026-06-01",
+            "durationMonths": 9
+          },
+          "totalDaysInTerm": 273,
+          "totalDaysMTD": 137,
+          "sled": {
+            "data": "2027-02-28",
+            "metadata": {
+              "dayOfWeek": "Sunday",
+              "message": "273 days from the beginning of the sentence (1 June 2026)"
+            }
+          },
+          "mtd": {
+            "data": "2026-10-15",
+            "metadata": {
+              "dayOfWeek": "Thursday",
+              "message": "137 days (custodial period) from the beginning of the sentence (1 June 2026)"
+            }
+          }
+        }
+      ],
+      "effectiveDates": {
+        "totalNumberOfRemandAndTaggedBailDays": 151,
+        "sled": {
+          "data": "2026-09-30",
+          "metadata": {
+            "dayOfWeek": "Wednesday",
+            "status": "applied",
+            "message": "28 February 2027 minus 151 days"
+          }
+        },
+        "mtd": {
+          "data": "2026-06-01",
+          "metadata": {
+            "dayOfWeek": "Monday",
+            "status": "collapsed-unused",
+            "message": "Date was collapsed to sentence date, with 14 unused days "
+          }
+        },
+        "TUSED": "1970-01-01"
+      },
+      "effectiveDatesPastAdjustments": [
+        {
+          "adjustmentReason": "remand",
+          "adjustmentParameters": {
+            "name": "remand",
+            "startDate": "2026-01-01"
+          },
+          "pastEffectiveDates": {
+            "totalNumberOfRemandAndTaggedBailDays": 0,
+            "sled": {
+              "data": "2027-02-28",
+              "metadata": {
+                "dayOfWeek": "Sunday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "mtd": {
+              "data": "2026-10-15",
+              "metadata": {
+                "dayOfWeek": "Thursday",
+                "status": "no-adjustments-applied",
+                "message": " No adjustments applied"
+              }
+            },
+            "TUSED": "1970-01-01"
+          }
+        }
+      ],
+      "ltd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "etd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_calculated",
+          "message": "Not applicable for DTOs with terms less than 8 months"
+        }
+      },
+      "erd": {
+        "data": 0,
+        "metadata": {
+          "status": "not_eligible",
+          "message": "Not eligible for early release"
+        }
+      },
+      "unusedAdjustmentDays": 14,
+      "remandPeriodDays": 151
+    }
+  }
+]
