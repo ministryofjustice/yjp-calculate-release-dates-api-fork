@@ -33,6 +33,7 @@ class ControllerTest : IntegrationTestBase() {
     bodySpec.print(testCase.printAs, testCase.input)
 
     val bytes = bodySpec.returnResult().responseBody!!
+    
     return objectMapper.readTree(bytes)["calculationResult"]["dates"]
   }
 
@@ -115,6 +116,21 @@ class ControllerTest : IntegrationTestBase() {
 
   @Nested
   inner class TermBoundariesAndEarlyReleaseTests {
+
+    @Test
+    fun `Returns ... when tagged bail days is 10`(){
+      val inputTaggedBail = myPredefinedTestSet.inputTaggedBail.10days
+      val outputTaggedBail = myPredefinedTestSet.outputTaggedBail.10days
+
+      assertThat(dates["MTD"].asText()).isEqualTo(outputTaggedBail.mtd)
+    }
+
+    @Test
+    fun `Error when tagged bail days is 10`(){
+
+    }
+
+
 
     @Test
     fun `7 months does not calculate ETD, LTD, or ERD`() {

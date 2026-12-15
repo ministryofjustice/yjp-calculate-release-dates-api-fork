@@ -19,6 +19,29 @@ data class ExpectedDates(
   val ltd: String? = null,
   val esed: String? = null      // corresponds to effectiveDatesPastAdjustments.pastEffectiveDates.sled.data if it exists
 )
+/*
+object noremandSingleDTO {
+    input
+    option
+}
+
+object remandSingleDTO {
+    input
+    option
+}
+
+
+object rtaggedBailSingleDTO {
+    input
+    option
+}
+
+object bothBailSingleDTO {
+    input
+    option
+}
+*/
+
 
 object ControllerTestFixtures {
 
