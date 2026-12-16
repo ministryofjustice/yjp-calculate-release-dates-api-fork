@@ -1,17 +1,46 @@
 package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external
 
-import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 
 data class YjpOutput(
-  @param:Schema(description = "Sentence and Licence Expiry Date (mapped from SED)")
-  val sled: LocalDate?,
-  @param:Schema(description = "Sentence and Licence Expiry Date prior to adjustments (mapped from ESED)")
-  val sledPreAdjustment: LocalDate?,
-  @param:Schema(description = "Mid-term release date (mapped from MTD)")
-  val mtd: LocalDate?,
-  @param:Schema(description = "Early transfer date (mapped from ETD)")
-  val etd: LocalDate?,
-  @param:Schema(description = "Late transfer date (mapped from LTD)")
-  val ltd: LocalDate?,
+  val calculatedTerms: List<CalculatedTerm>? = null,
+  val effectiveDates: EffectiveDates? = null,
+  val effectiveDatesPastAdjustments: List<EffectiveDatesPastAdjustment>? = null,
+  val ltd: LocalDate? = null,
+  val etd: LocalDate? = null,
+  val erd: LocalDate? = null,
+  val unusedAdjustmentDays: Int? = null,
+  val remandPeriodDays: Int? = null,
+)
+
+data class CalculatedTerm(
+  val inputSentence: InputSentence? = null,
+  val totalDaysInTerm: Int? = null,
+  val totalDaysMTD: Int? = null,
+  val sled: LocalDate? = null,
+  val mtd: LocalDate? = null,
+)
+
+data class InputSentence(
+  val from: LocalDate? = null,
+  val durationMonths: Int? = null,
+)
+
+data class EffectiveDates(
+  val totalNumberOfRemandAndTaggedBailDays: Int? = null,
+  val sled: LocalDate? = null,
+  val mtd: LocalDate? = null,
+  val tused: LocalDate? = null,
+)
+
+data class EffectiveDatesPastAdjustment(
+  val adjustmentReason: String? = null,
+  val adjustmentParameters: AdjustmentParameters? = null,
+  val pastEffectiveDates: EffectiveDates? = null,
+)
+
+data class AdjustmentParameters(
+  val name: String? = null,
+  val startDate: LocalDate? = null,
+  val days: Int? = null,
 )

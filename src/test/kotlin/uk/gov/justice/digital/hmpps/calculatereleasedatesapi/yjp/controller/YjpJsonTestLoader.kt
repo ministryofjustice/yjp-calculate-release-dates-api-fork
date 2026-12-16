@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.treeToValue
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.CalculatedTerm
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpOutput
 import java.time.LocalDate
@@ -37,11 +38,17 @@ object YjpJsonTestLoader {
       val outputNode = caseNode["output"]
 
       val expected = YjpOutput(
-        sled = outputNode.path("effectiveDates").path("sled").path("data").asLocalDate(),
-        sledPreAdjustment = outputNode.path("calculatedTerms").path(0).path("sled").path("data").asLocalDate(),
-        mtd = outputNode.path("effectiveDates").path("mtd").path("data").asLocalDate(),
-        etd = outputNode.path("etd").path("data").asLocalDate(),
+        calculatedTerms = listOf(
+          CalculatedTerm(
+            inputSentence = null,
+            totalDaysInTerm = null,
+            totalDaysMTD = null,
+            sled = outputNode.path("effectiveDates").path("sled").path("data").asLocalDate(),
+            mtd = outputNode.path("effectiveDates").path("mtd").path("data").asLocalDate(),
+          ),
+        ),
         ltd = outputNode.path("ltd").path("data").asLocalDate(),
+        etd = outputNode.path("etd").path("data").asLocalDate(),
       )
 
       YjpTestScenario(
@@ -53,11 +60,9 @@ object YjpJsonTestLoader {
     }.stream()
   }
 
-  private fun JsonNode?.asLocalDate(): LocalDate? =
-    if (this != null && isTextual) LocalDate.parse(asText()) else null
+  private fun JsonNode?.asLocalDate(): LocalDate? = if (this != null && isTextual) LocalDate.parse(asText()) else null
 
-  private fun String.toSlug(): String =
-    lowercase()
-      .replace(Regex("[^a-z0-9]+"), "-")
-      .trim('-')
+  private fun String.toSlug(): String = lowercase()
+    .replace(Regex("[^a-z0-9]+"), "-")
+    .trim('-')
 }

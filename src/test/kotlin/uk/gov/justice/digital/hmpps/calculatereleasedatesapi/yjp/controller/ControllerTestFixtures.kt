@@ -1,6 +1,11 @@
 package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.controller
 
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.CalculatedTerm
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.EffectiveDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.EffectiveDatesPastAdjustment
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.InputSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpOutput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YouthDtoSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YouthRemandAdjustment
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YouthTaggedBailAdjustment
@@ -14,188 +19,207 @@ data class YjpTestCase(
 
 data class ExpectedDates(
   val mtd: String,
-  val sed: String,              // corresponds to effectiveDates.sled.data
+  // corresponds to effectiveDates.sled.data
+  val sed: String,
   val etd: String? = null,
   val ltd: String? = null,
-  val esed: String? = null      // corresponds to effectiveDatesPastAdjustments.pastEffectiveDates.sled.data if it exists
+  // corresponds to effectiveDatesPastAdjustments.pastEffectiveDates.sled.data if it exists
+  val esed: String? = null,
 )
-/*
-object noremandSingleDTO {
-    input
-    option
-}
 
-object remandSingleDTO {
-    input
-    option
-}
-
-
-object rtaggedBailSingleDTO {
-    input
-    option
-}
-
-object bothBailSingleDTO {
-    input
-    option
-}
-*/
-
+fun baseInput(
+  offenderName: String = "Test Child",
+  dateOfBirth: LocalDate = LocalDate.of(2020, 12, 8),
+  erdEligible: Boolean = true,
+  inputIndividualSentences: List<YouthDtoSentence> = listOf(
+    YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 11),
+  ),
+  // remandAdjustment: YouthRemandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
+  // taggedBailAdjustment: YouthTaggedBailAdjustment = YouthTaggedBailAdjustment(days = 3),
+) = YjpInput(
+  offenderName = offenderName,
+  dateOfBirth = dateOfBirth,
+  erdEligible = erdEligible, // Changed from hardcoded 'true' so the parameter works
+  inputIndividualSentences = inputIndividualSentences,
+)
 
 object ControllerTestFixtures {
+  val defaultInput = baseInput()
 
-  fun baseYjpInput(
-    sentenceFrom: LocalDate = LocalDate.of(2026, 6, 29),
-    durationMonths: Int = 11,
-  ) = YjpInput(
-    offenderName = "Test Offender",
-    dateOfBirth = LocalDate.of(2020, 12, 8),
-    erdEligible = true,
-    inputIndividualSentences = listOf(
-      YouthDtoSentence(from = sentenceFrom, durationMonths = durationMonths),
+  fun expectedOutput(
+    sled: LocalDate = LocalDate.parse("2027-05-28"), // corrspoing to SED
+    mtd: LocalDate = LocalDate.parse("2026-12-12"),
+    etd: LocalDate? = LocalDate.parse("2026-11-12"),
+    ltd: LocalDate? = LocalDate.parse("2027-01-12"),
+    pastEffectiveDateSled: LocalDate? = LocalDate.parse("2027-05-28"), // corresponds to ESED
+  ) : YjpOutput = YjpOutput(
+    calculatedTerms = listOf(
+      CalculatedTerm(
+        inputSentence = InputSentence(
+          defaultInput.inputIndividualSentences.first().from,
+          defaultInput.inputIndividualSentences.first().durationMonths,
+        ),
+        sled = sled,
+        mtd = mtd,
+      ),
+    ),
+    etd = etd,
+    ltd = ltd,
+    effectiveDatesPastAdjustments = listOf(
+      EffectiveDatesPastAdjustment(
+        pastEffectiveDates = EffectiveDates(
+          sled = pastEffectiveDateSled,
+          // mtd = LocalDate.parse("2026-12-12"), //past adjustment maybe doesnt exist
+        ),
+      ),
     ),
   )
 
   object Adjustments {
-    private val base = baseYjpInput()
+    val noAdjustmentsInput: YjpInput = defaultInput
+    val noAdjustmentsExpected: YjpOutput = expectedOutput()
 
-    val noAdjustments = YjpTestCase(
-      printAs = "yjp-no-adjustments",
-      input = base,
-      expected = ExpectedDates(
-        mtd = "2026-12-12",
-        sed = "2027-05-28",
-        etd = "2026-11-12",
-        ltd = "2027-01-12",
-        esed = "2027-05-28",
-      ),
+    // printAs = "yjp-no-adjustments",
+    val remandAdjustmentInput = defaultInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 29)),
+      taggedBailAdjustment = YouthTaggedBailAdjustment(days = 0),
     )
 
-    val remandOnly = YjpTestCase(
-      printAs = "yjp-remand-only",
-      input = base.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)), // 15 days
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-11-27",
-        sed = "2027-05-13", 
-        etd = "2026-10-27",
-        ltd = "2026-12-27",
-        esed = "2027-05-28",
-      ),
+    val remandAdjustmentExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-05-28"),
+      mtd = LocalDate.parse("2026-12-12"),
+      etd = LocalDate.parse("2026-11-22"),
+      ltd = LocalDate.parse("2027-01-12"),
+      pastEffectiveDateSled = LocalDate.parse("2027-05-28"),
     )
 
-    val taggedBailOnly = YjpTestCase(
-      printAs = "yjp-tagged-bail-only",
-      input = base.copy(
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 15),
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-11-27",
-        sed = "2027-05-13",
-        etd = "2026-10-27",
-        ltd = "2026-12-27",
-        esed = "2027-05-28",
-      ),
+    // printAs = "yjp-remand-only",
+    val remandOnlyInput: YjpInput = defaultInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)), // 15 days
     )
 
-    val combinedRemandAndTaggedBail = YjpTestCase(
-      printAs = "yjp-combined-remand-and-tagged-bail",
-      input = base.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)), // 15 days
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 4),
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-11-23",
-        sed = "2027-05-09",
-        etd = "2026-10-23",
-        ltd = "2026-12-23",
-        esed = "2027-05-28",
-      ),
+    val remandOnlyExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-05-13"),
+      mtd = LocalDate.parse("2026-11-27"),
+      etd = LocalDate.parse("2026-10-27"),
+      ltd = LocalDate.parse("2026-12-27"),
+      pastEffectiveDateSled = LocalDate.parse("2027-05-28"),
+    )
+
+    // printAs = "yjp-tagged-bail-only",
+    val taggedBailOnlyInput: YjpInput = defaultInput.copy(
+      taggedBailAdjustment = YouthTaggedBailAdjustment(days = 15),
+    )
+
+    val taggedBailOnlyExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-05-13"),
+      mtd = LocalDate.parse("2026-11-27"),
+      etd = LocalDate.parse("2026-10-27"),
+      ltd = LocalDate.parse("2026-12-27"),
+      pastEffectiveDateSled = LocalDate.parse("2027-05-28"),
+    )
+
+    // printAs = "yjp-combined-remand-and-tagged-bail",
+    val combinedRemandAndTaggedBailInput: YjpInput = defaultInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)), // 15 days
+      taggedBailAdjustment = YouthTaggedBailAdjustment(days = 4),
+    )
+
+    val combinedRemandAndTaggedBailExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-05-09"),
+      mtd = LocalDate.parse("2026-11-23"),
+      etd = LocalDate.parse("2026-10-23"),
+      ltd = LocalDate.parse("2026-12-23"),
+      pastEffectiveDateSled = LocalDate.parse("2027-05-28"),
     )
   }
 
   object TermBoundariesAndEarlyRelease {
-    private val base = baseYjpInput()
-
-    val sevenMonthsNoEarlyRelease = YjpTestCase(
-      printAs = "yjp-7-months-no-early-release",
-      input = base.copy(
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 7)),
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-10-13",
-        sed = "2027-01-28",
-      ),
+    // printAs = "yjp-7-months-no-early-release",
+    val sevenMonthsNoEarlyReleaseInput: YjpInput = defaultInput.copy(
+      inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 7)),
     )
 
-    val eightMonthsWithEarlyRelease = YjpTestCase(
-      printAs = "yjp-8-months-with-early-release",
-      input = base.copy(
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 8)),
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-10-29",
-        sed = "2027-02-28",
-        etd = "2026-09-29",
-        ltd = "2026-11-29",
-        esed = "2027-02-28",
-      ),
+    val sevenMonthsNoEarlyReleaseInputExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-01-28"),
+      mtd = LocalDate.parse("2026-10-13"),
+      etd = null,
+      ltd = null,
+      pastEffectiveDateSled = null,
     )
 
-    val elevenMonthsNotErdEligible = YjpTestCase(
-      printAs = "yjp-11-months-not-erd-eligible",
-      input = base.copy(
-        erdEligible = false,
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-12-12",
-        sed = "2027-05-28",
-        etd = "2026-11-12",
-        ltd = "2027-01-12",
-      ),
+    // printAs = "yjp-8-months-with-early-release",
+    val eightMonthsWithEarlyReleaseInput: YjpInput = defaultInput.copy(
+      inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 29), durationMonths = 8)),
+    )
+
+    val eightMonthsWithEarlyReleaseInputExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-02-28"),
+      mtd = LocalDate.parse("2026-10-29"),
+      etd = LocalDate.parse("2026-09-29"),
+      ltd = LocalDate.parse("2026-11-29"),
+      pastEffectiveDateSled = LocalDate.parse("2027-02-28"),
+    )
+
+    // printAs = "yjp-11-months-not-erd-eligible",
+    val elevenMonthsNotErdEligibleInput: YjpInput = defaultInput.copy(
+      erdEligible = false,
+    )
+
+    val elevenMonthsNotErdEligibleExpected: YjpOutput = expectedOutput(
+      sled = LocalDate.parse("2027-05-28"),
+      mtd = LocalDate.parse("2026-12-12"),
+      etd = LocalDate.parse("2026-11-12"),
+      ltd = LocalDate.parse("2027-01-12"),
+      pastEffectiveDateSled = null,
     )
   }
 
   object CollapsedDates {
-    private val base = baseYjpInput(
-      sentenceFrom = LocalDate.of(2026, 6, 1),
-      durationMonths = 4,
-    )
-
-    val mtdCollapsed = YjpTestCase(
-      printAs = "yjp-mtd-collapsed",
-      input = base.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 3, 23)), // 70 days
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-06-01",
-        sed = "2026-07-31",
+    val collapseBaseInput = defaultInput.copy(
+      inputIndividualSentences = listOf(
+        YouthDtoSentence(from = LocalDate.of(2026, 6, 1), durationMonths = 4),
       ),
     )
 
-    val mtdAndSedCollapsed = YjpTestCase(
-      printAs = "yjp-mtd-and-sed-collapsed",
-      input = base.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 1, 27)), // 125 days
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-06-01",
-        sed = "2026-07-31",
-      ),
+    // printAs = "yjp-mtd-collapsed",
+    val mtdCollapsedInput = collapseBaseInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 3, 23)), // 70 days
     )
 
-    val nineMonthsMtdCollapsed = YjpTestCase(
-      printAs = "yjp-9-months-mtd-collapsed",
-      input = base.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 1, 1)), // 151 days
-        inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 1), durationMonths = 9)),
-      ),
-      expected = ExpectedDates(
-        mtd = "2026-06-01",
-        sed = "2026-10-14",
-      ),
+    val mtdCollapsedExpected = expectedOutput(
+      sled = LocalDate.parse("2026-07-31"),
+      mtd = LocalDate.parse("2026-06-01"),
+      etd = null,
+      ltd = null,
+      pastEffectiveDateSled = null,
+    )
+
+    // printAs = "yjp-mtd-and-sed-collapsed",
+    val mtdAndSedCollapsedInput = collapseBaseInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 1, 27)), // 125 days
+    )
+
+    val mtdAndSedCollapsedExpected = expectedOutput(
+      sled = LocalDate.parse("2026-07-31"),
+      mtd = LocalDate.parse("2026-06-01"),
+      etd = null,
+      ltd = null,
+      pastEffectiveDateSled = null,
+    )
+
+    // printAs = "yjp-9-months-mtd-collapsed",
+    val nineMonthsMtdCollapsedInput = collapseBaseInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 1, 1)), // 151 days
+      inputIndividualSentences = listOf(YouthDtoSentence(from = LocalDate.of(2026, 6, 1), durationMonths = 9)),
+    )
+
+    val nineMonthsMtdCollapsedExpected = expectedOutput(
+      sled = LocalDate.parse("2026-10-14"),
+      mtd = LocalDate.parse("2026-06-01"),
+      etd = null,
+      ltd = null,
+      pastEffectiveDateSled = null,
     )
   }
 }
