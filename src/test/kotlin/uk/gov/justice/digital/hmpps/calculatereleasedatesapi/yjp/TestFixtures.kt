@@ -6,7 +6,7 @@ import java.time.Period
 
 object TestFixtures {
 
-  val calculationResult = CalculationResult(
+  val emptyCalculationResult = CalculationResult(
     dates = emptyMap(),
     breakdownByReleaseDateType = emptyMap(),
     otherDates = emptyMap(),
@@ -14,10 +14,10 @@ object TestFixtures {
     ersedNotApplicableDueToDtoLaterThanCrd = false,
   )
 
-  val calculationOutput = CalculationOutput(
+  val emptyCalculationOutput = CalculationOutput(
     sentences = emptyList(),
     sentenceGroup = emptyList(),
-    calculationResult = calculationResult,
+    calculationResult = emptyCalculationResult,
     sentenceLevelDates = emptyList(),
   )
 }

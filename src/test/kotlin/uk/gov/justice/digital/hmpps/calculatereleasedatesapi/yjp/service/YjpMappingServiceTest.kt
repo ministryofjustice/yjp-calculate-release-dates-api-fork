@@ -31,7 +31,7 @@ class YjpMappingServiceTest {
   
   @Test
   fun `map function returns YJPOutput object`() {
-    val input = TestFixtures.calculationOutput
+    val input = TestFixtures.emptyCalculationOutput
     val result = yjpMappingService.map(input)
     
     val expectedOutput = YjpOutput(
@@ -52,8 +52,8 @@ class YjpMappingServiceTest {
   fun `map function creates YJPOutput object with ltd value`() {
     val testLocalDate = LocalDate.of(2024, 1, 1)
     val ltdMap: Map<ReleaseDateType, LocalDate> = mapOf(ReleaseDateType.LTD to testLocalDate)
-    val input = TestFixtures.calculationOutput.copy(
-      calculationResult = TestFixtures.calculationOutput.calculationResult.copy(dates = ltdMap),
+    val input = TestFixtures.emptyCalculationOutput.copy(
+      calculationResult = TestFixtures.emptyCalculationResult.copy(dates = ltdMap),
     )
     val yjpOutputResult: YjpOutput = yjpMappingService.map(input)
 
@@ -65,8 +65,8 @@ class YjpMappingServiceTest {
   fun `map function creates YJPOutput object with etd value`() {
     val testEtdLocalDate = LocalDate.of(2022, 1, 2)
     val etdMap: Map<ReleaseDateType, LocalDate> = mapOf(ReleaseDateType.ETD to testEtdLocalDate)
-    val input = TestFixtures.calculationOutput.copy(
-      calculationResult = TestFixtures.calculationOutput.calculationResult.copy(dates = etdMap),
+    val input = TestFixtures.emptyCalculationOutput.copy(
+      calculationResult = TestFixtures.emptyCalculationResult.copy(dates = etdMap),
     )
     val yjpOutputResult: YjpOutput = yjpMappingService.map(input)
     
@@ -106,7 +106,7 @@ class YjpMappingServiceTest {
 //   }
   
   @Test
-  fun `map function creates YJPOutput object with sed value`() {
+  fun `map function converts CalculationOutput SED to YJPOutput object with sled value`() {
     val testSedLocalDate = LocalDate.of(2024, 5, 10)
     val input = TestFixtures.calculationOutput.copy(
       calculationResult = TestFixtures.calculationOutput.calculationResult.copy(
