@@ -57,7 +57,6 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.Releas
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.TrancheName
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AFineSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AbstractSentence
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustment
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AdjustmentAdditionalInfo
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Adjustments
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.AdjustmentsSourceData
@@ -179,12 +178,15 @@ fun transform(
     }
 
     DetentionAndTrainingOrderSentence::class.java -> {
-      DetentionAndTrainingOrderSentence(
-        sentencedAt = sentence.sentenceDate,
-        duration = transform(sentence.terms.firstOrNull() ?: SentenceTerms()),
-        offence = offence,
-        identifier = generateUUIDForSentence(sentence.bookingId, sentence.sentenceSequence),
-        consecutiveSentenceUUIDs = consecutiveSentenceUUIDs,
+      BookingAssembler.dtoSentence(
+        DtoSentenceInput(
+          // Same key as generateUUIDForSentence, so the sentence UUIDs don't change
+          key = "${sentence.bookingId}-${sentence.sentenceSequence}",
+          sentencedAt = sentence.sentenceDate,
+          duration = transform(sentence.terms.firstOrNull() ?: SentenceTerms()),
+          consecutiveToKey = sentence.consecutiveToSequence?.let { "${sentence.bookingId}-$it" },
+          offence = offence,
+        ),
         caseSequence = sentence.caseSequence,
         lineSequence = sentence.lineSequence,
         externalSentenceId = externalSentenceId,
@@ -321,11 +323,13 @@ fun transform(
       if (adjustmentTypeOrNullIfUnsupported != null) {
         adjustments.addAdjustment(
           adjustmentTypeOrNullIfUnsupported,
-          Adjustment(
-            fromDate = adjustment.fromDate,
-            toDate = adjustment.toDate,
-            appliesToSentencesFrom = sentenceAndOffence?.sentenceDate ?: adjustment.fromDate!!,
-            numberOfDays = adjustment.effectiveDays!!,
+          BookingAssembler.deductionFor(
+            // Booking-level adjustments (no linked sentence) fall back to their own from date
+            sentenceDate = sentenceAndOffence?.sentenceDate ?: adjustment.fromDate!!,
+            days = adjustment.effectiveDays!!,
+            from = adjustment.fromDate,
+            to = adjustment.toDate,
+          ).copy(
             additionalInfo = when (adjustmentTypeOrNullIfUnsupported) {
               UNLAWFULLY_AT_LARGE -> AdjustmentAdditionalInfo.UALAdjustmentAdditionalInfo(adjustment.unlawfullyAtLarge?.type)
               else -> AdjustmentAdditionalInfo.NoAdjustmentAdditionalInfo
