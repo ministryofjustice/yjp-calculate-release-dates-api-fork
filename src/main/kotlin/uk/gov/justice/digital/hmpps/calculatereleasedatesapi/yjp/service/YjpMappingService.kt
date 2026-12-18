@@ -2,48 +2,117 @@ package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.service
 
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculableSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationOutput
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationResult
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.DetentionAndTrainingOrderSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.AdjustmentParameters
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.CalculatedTerm
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.EffectiveDates
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.EffectiveDatesPastAdjustment
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.InputSentence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpOutput
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
+/**
+ * Maps the CRDS engine's CalculationOutput to the YJP API response shape.
+ *
+ * Must be called in-process on the CalculationOutput object (not on its JSON): most of what YJP needs lives on
+ * each sentence's sentenceCalculation, which is @JsonIgnore'd in the JSON response.
+ *
+ * Where each value comes from:
+ * - calculatedTerms (before adjustments): sentence.sentenceCalculation unadjusted dates and day counts
+ * - effectiveDates (after adjustments): calculationResult.dates SED and MTD
+ * - etd / ltd: calculationResult.dates ETD and LTD
+ * - erd: not produced by the engine. In YJP it equals ETD when the child is ERD eligible, which only the input knows
+ * - effectiveDatesPastAdjustments: not produced by the engine (it applies all deductions at once), so it is rebuilt
+ *   here as one step per adjustment: remand first, then tagged bail, as in the YJP API
+ * - unusedAdjustmentDays: deductions beyond the custodial period (engine's numberOfDaysToAddToLicenceExpiryDate)
+ */
 @Service
-class YjpMappingService  {
+class YjpMappingService {
 
-  fun map(calculationOutput: CalculationOutput): YjpOutput {
-        val calculationResulltDates: Map<ReleaseDateType, LocalDate> = calculationOutput.calculationResult.dates
-    
-        return  YjpOutput(
-            calculatedTerms = listOf(CalculatedTerm(
-                inputSentence = null,
-                totalDaysInTerm = null,
-                totalDaysMTD = null,
-                sled = calculationResulltDates[ReleaseDateType.SED], //priot adjusment
-                mtd = calculationResulltDates[ReleaseDateType.MTD],
-            )),  
-            effectiveDates = EffectiveDates(
-                sled = calculationResulltDates[ReleaseDateType.SED], //after adjustment
-                mtd = calculationResulltDates[ReleaseDateType.MTD],
-                tused = calculationResulltDates[ReleaseDateType.TUSED],
-            ),  
-            effectiveDatesPastAdjustments = listOf(
-              EffectiveDatesPastAdjustment(
-                adjustmentReason = "Adjustment due to remand and tagged bail days",
-                adjustmentParameters = AdjustmentParameters(
-                  name = "Remand and tagged bail days adjustment",
-                  startDate = calculationResulltDates[ReleaseDateType.SED], //after adjustment
-                  //days = calculationOutput.calculationResult.otherDates[ReleaseDateTyED_BAIL_DAYS]?.dayOfMonth, //number of days adjustment 
-                )
-              )
-            ),
-            ltd = calculationResulltDates[ReleaseDateType.LTD],
-            etd = calculationResulltDates[ReleaseDateType.ETD],
-            //ersd = calculationResulltDates[ReleaseDateType.ERSD], --- IS THIS CORRECT? ---
-            erd = calculationResulltDates[ReleaseDateType.ESED], //or ERSED? --- IS THIS CORRECT? ---
-        )
+  fun map(calculationOutput: CalculationOutput, yjpInput: YjpInput? = null): YjpOutput {
+    val dates = calculationOutput.calculationResult.dates
+    val calculatedSentences = calculationOutput.sentences.filter { it.isCalculationInitialised() }
+
+    // TODO(yjp) single DTO only for now: adjustments and effective dates are taken from the first sentence,
+    // as YjpBookingService attaches all adjustments to the first sentence
+    val firstSentence = calculatedSentences.firstOrNull()
+    val adjustments = firstSentence?.sentenceCalculation?.adjustments
+
+    val etd = dates[ReleaseDateType.ETD]
+
+    return YjpOutput(
+      calculatedTerms = calculatedSentences.map { toCalculatedTerm(it) },
+      effectiveDates = EffectiveDates(
+        totalNumberOfRemandAndTaggedBailDays = adjustments?.let { (it.remand + it.taggedBail).toInt() },
+        sled = dates[ReleaseDateType.SED],
+        mtd = dates[ReleaseDateType.MTD],
+        tused = dates[ReleaseDateType.TUSED],
+      ),
+      effectiveDatesPastAdjustments = firstSentence?.let { toPastAdjustments(it) } ?: emptyList(),
+      ltd = dates[ReleaseDateType.LTD],
+      etd = etd,
+      erd = if (yjpInput?.erdEligible == true) etd else null,
+      // requires investigation: the engine's numberOfDaysToAddToLicenceExpiryDate is the number of days beyond the custodial period, but YJP API's unusedAdjustmentDays is the number of days beyond the licence expiry date, which may be different if there are adjustments to the licence expiry date (e.g. remand or tagged bail). For now, we use the engine's value, but this may need to be changed if YJP API expects a different value.
+      unusedAdjustmentDays = firstSentence?.sentenceCalculation?.numberOfDaysToAddToLicenceExpiryDate,
+      remandPeriodDays = adjustments?.remand?.toInt(),
+    )
+  }
+
+  private fun toCalculatedTerm(sentence: CalculableSentence): CalculatedTerm {
+    val calculation = sentence.sentenceCalculation
+    return CalculatedTerm(
+      inputSentence = InputSentence(
+        from = sentence.sentencedAt,
+        durationMonths = (sentence as? DetentionAndTrainingOrderSentence)
+          ?.duration?.durationElements?.get(ChronoUnit.MONTHS)?.toInt(),
+      ),
+      totalDaysInTerm = calculation.numberOfDaysToSentenceExpiryDate,
+      totalDaysMTD = calculation.numberOfDaysToDeterminateReleaseDate,//
+      sled = calculation.unadjustedExpiryDate,
+      mtd = calculation.unadjustedDeterminateReleaseDate,
+    )
+  }
+
+  /*
+   * One entry per adjustment applied, each holding the effective dates as they were BEFORE that adjustment.
+   * Adjustments of 0 days are left out, as in the YJP API.
+   */
+  private fun toPastAdjustments(sentence: CalculableSentence): List<EffectiveDatesPastAdjustment> {
+    val calculation = sentence.sentenceCalculation
+    val remandDays = calculation.adjustments.remand.toInt()
+    val taggedBailDays = calculation.adjustments.taggedBail.toInt()
+
+    val steps = buildList {
+      if (remandDays > 0) {
+        // YjpBookingService counts remand from its start date up to the day before sentencing,
+        // so the start date is the sentence date minus the remand days
+        add("remand" to AdjustmentParameters(name = "remand", startDate = sentence.sentencedAt.minusDays(remandDays.toLong())))
+      }
+      if (taggedBailDays > 0) {
+        add("taggedBail" to AdjustmentParameters(name = "taggedBail", days = taggedBailDays))
+      }
     }
+
+    var daysAppliedSoFar = 0
+    return steps.map { (reason, parameters) ->
+      val pastDates = EffectiveDates(
+        totalNumberOfRemandAndTaggedBailDays = daysAppliedSoFar,
+        sled = deduct(calculation.unadjustedExpiryDate, daysAppliedSoFar, sentence.sentencedAt),
+        mtd = deduct(calculation.unadjustedDeterminateReleaseDate, daysAppliedSoFar, sentence.sentencedAt),
+      )
+      daysAppliedSoFar += if (reason == "remand") remandDays else taggedBailDays
+      EffectiveDatesPastAdjustment(
+        adjustmentReason = reason,
+        adjustmentParameters = parameters,
+        pastEffectiveDates = pastDates,
+      )
+    }
+  }
+
+  // A date never moves before the sentence date: it collapses to it, as in both YJP and the engine
+  private fun deduct(date: LocalDate, days: Int, sentenceDate: LocalDate): LocalDate = maxOf(date.minusDays(days.toLong()), sentenceDate)
 }
