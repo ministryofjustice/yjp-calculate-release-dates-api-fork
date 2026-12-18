@@ -52,7 +52,7 @@ object ControllerTestFixtures {
     etd: LocalDate? = LocalDate.parse("2026-11-12"),
     ltd: LocalDate? = LocalDate.parse("2027-01-12"),
     pastEffectiveDateSled: LocalDate? = LocalDate.parse("2027-05-28"), // corresponds to ESED
-  ) : YjpOutput = YjpOutput(
+  ): YjpOutput = YjpOutput(
     calculatedTerms = listOf(
       CalculatedTerm(
         inputSentence = InputSentence(
