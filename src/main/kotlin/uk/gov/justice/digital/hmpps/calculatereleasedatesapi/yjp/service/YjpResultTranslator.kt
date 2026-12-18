@@ -5,9 +5,15 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.Releas
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculableSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationOutput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SentenceCalculation
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpAdjustmentParameters
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpCalculatedTerm
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCalculationRequest
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCalculationResponse
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpEffectiveDates
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpFinalDate
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpFinalDateMetadata
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpInputSentence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpRecordOfAdjustment
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit.MONTHS
 
@@ -15,17 +21,18 @@ import java.time.temporal.ChronoUnit.MONTHS
  * Translates the engine's output into the YJP response shape. Every date comes from the engine;
  * [YjpMetadataBuilder] adds the YJP day of the week, status and message around it.
  *
- * TODO(yjp): effectiveDatesPastAdjustments, unusedAdjustmentDays, TUSED and calculatedTerms[].inputSentence.
+ * TODO(yjp): unusedAdjustmentDays, TUSED, and real pastEffectiveDates in effectiveDatesPastAdjustments.
  */
 @Component
 class YjpResultTranslator {
 
   fun translate(
     output: CalculationOutput,
-    erdEligible: Boolean,
+    request: YjpDtoCalculationRequest,
     remandDays: Int,
-    taggedBailDays: Int,
   ): YjpDtoCalculationResponse {
+    val erdEligible = requireNotNull(request.erdEligible) { "erdEligible is checked by the validator" }
+    val taggedBailDays = request.taggedBailAdjustment?.days ?: 0
     val dates = output.calculationResult.dates
     val etdDate = dates[ReleaseDateType.ETD]
     val ltdDate = dates[ReleaseDateType.LTD]
@@ -53,6 +60,7 @@ class YjpResultTranslator {
       calculatedTerms = output.sentences.map { sentence ->
         val calculation = sentence.sentenceCalculation
         YjpCalculatedTerm(
+          inputSentence = inputSentenceFor(request, sentence.sentencedAt),
           sentencedAt = sentence.sentencedAt,
           totalDaysInTerm = calculation.numberOfDaysToSentenceExpiryDate,
           totalDaysMTD = calculation.numberOfDaysToDeterminateReleaseDate,
@@ -87,12 +95,34 @@ class YjpResultTranslator {
           outcome.unusedAdjustmentDays,
         ),
       ),
+      effectiveDatesPastAdjustments = pastAdjustments(request),
       etd = etd,
       ltd = ltd,
       erd = erd,
       remandPeriodDays = remandDays,
     )
   }
+
+  /**
+   * The input sentence a term starts from. The mapper sets each engine sentence's sentencedAt to its input's from date,
+   * so a term from consecutive DTOs combined by the engine matches the first DTO in the chain.
+   */
+  private fun inputSentenceFor(request: YjpDtoCalculationRequest, sentencedAt: LocalDate): YjpInputSentence {
+    val input = requireNotNull(request.inputIndividualSentences.firstOrNull { it.from == sentencedAt }) {
+      "No input sentence starts on $sentencedAt"
+    }
+    return YjpInputSentence(from = input.from, durationMonths = input.durationMonths)
+  }
+
+  /** One record per adjustment in the request, remand first. The past effective dates are not calculated yet. */
+  private fun pastAdjustments(request: YjpDtoCalculationRequest): List<YjpRecordOfAdjustment> = listOfNotNull(
+    request.remandAdjustment?.let {
+      YjpRecordOfAdjustment(REMAND, YjpAdjustmentParameters(name = REMAND, startDate = it.startDate), PLACEHOLDER_PAST_EFFECTIVE_DATES)
+    },
+    request.taggedBailAdjustment?.let {
+      YjpRecordOfAdjustment(TAGGED_BAIL, YjpAdjustmentParameters(name = TAGGED_BAIL, days = it.days), PLACEHOLDER_PAST_EFFECTIVE_DATES)
+    },
+  )
 
   /** The status comes from the length band of the sentence that produced the date, using the engine's own band checks. */
   private fun transferStatus(
@@ -116,5 +146,23 @@ class YjpResultTranslator {
     const val TWO_MONTHS = "2_months"
     const val NOT_CALCULATED = "not_calculated"
     const val NOT_ELIGIBLE = "not_eligible"
+    const val REMAND = "remand"
+    const val TAGGED_BAIL = "taggedBail"
+
+    // TODO(yjp): placeholder until the effective dates before each adjustment are calculated
+    private val PLACEHOLDER_DATE: LocalDate = LocalDate.EPOCH
+    private val PLACEHOLDER_FINAL_DATE = YjpFinalDate(
+      data = PLACEHOLDER_DATE,
+      metadata = YjpFinalDateMetadata(
+        dayOfWeek = YjpMetadataBuilder.dayOfWeek(PLACEHOLDER_DATE),
+        status = YjpMetadataBuilder.NOT_APPLIED,
+        message = "Placeholder: not calculated yet",
+      ),
+    )
+    private val PLACEHOLDER_PAST_EFFECTIVE_DATES = YjpEffectiveDates(
+      totalNumberOfRemandAndTaggedBailDays = 0,
+      sled = PLACEHOLDER_FINAL_DATE,
+      mtd = PLACEHOLDER_FINAL_DATE,
+    )
   }
 }

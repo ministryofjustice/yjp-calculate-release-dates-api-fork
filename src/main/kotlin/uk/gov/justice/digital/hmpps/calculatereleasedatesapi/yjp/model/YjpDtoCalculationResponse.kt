@@ -4,13 +4,15 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 
-// TODO(yjp): effectiveDatesPastAdjustments, unusedAdjustmentDays, TUSED and calculatedTerms[].inputSentence.
+// TODO(yjp): unusedAdjustmentDays, TUSED, and real pastEffectiveDates in effectiveDatesPastAdjustments.
 
 /** The shape of the YJP API's response: dates, with the YJP metadata (day of the week, status, message). */
 data class YjpDtoCalculationResponse(
   @param:Schema(description = "One entry per engine sentence. Consecutive DTOs are combined by the engine into one entry.")
   val calculatedTerms: List<YjpCalculatedTerm>,
   val effectiveDates: YjpEffectiveDates,
+  @param:Schema(description = "One record per adjustment in the request, remand first. pastEffectiveDates is a 1970-01-01 placeholder for now.")
+  val effectiveDatesPastAdjustments: List<YjpRecordOfAdjustment>,
   val etd: YjpTransferDate,
   val ltd: YjpTransferDate,
   @param:Schema(description = "Not produced by the engine. The ETD when erdEligible, otherwise not_eligible (YJP API rule).")
@@ -19,6 +21,8 @@ data class YjpDtoCalculationResponse(
 )
 
 data class YjpCalculatedTerm(
+  @param:Schema(description = "The input sentence this term starts from. For consecutive DTOs combined into one term, the first in the chain.")
+  val inputSentence: YjpInputSentence,
   val sentencedAt: LocalDate,
   val totalDaysInTerm: Int,
   val totalDaysMTD: Int,
@@ -34,6 +38,26 @@ data class YjpEffectiveDates(
   val sled: YjpFinalDate,
   @param:Schema(description = "Final mid-term date")
   val mtd: YjpFinalDate,
+)
+
+/** An input sentence, echoed back (YJP InputIndividualSentence). */
+data class YjpInputSentence(val from: LocalDate, val durationMonths: Int)
+
+/** An adjustment, with the effective dates before it was applied (YJP RecordOfAdjustment). */
+data class YjpRecordOfAdjustment(
+  @param:Schema(allowableValues = ["remand", "taggedBail"])
+  val adjustmentReason: String,
+  val adjustmentParameters: YjpAdjustmentParameters,
+  @param:Schema(description = "Placeholder: every date is 1970-01-01 until this is calculated")
+  val pastEffectiveDates: YjpEffectiveDates,
+)
+
+/** The adjustment as sent in the request: remand has a startDate, tagged bail has days. */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+data class YjpAdjustmentParameters(
+  val name: String,
+  val startDate: LocalDate? = null,
+  val days: Int? = null,
 )
 
 /** A calculated term's date (YJP termDatesObj). */

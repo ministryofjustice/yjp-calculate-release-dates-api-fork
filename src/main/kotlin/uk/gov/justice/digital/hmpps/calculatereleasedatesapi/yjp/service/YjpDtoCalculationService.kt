@@ -24,9 +24,8 @@ class YjpDtoCalculationService(
     val output = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
     return translator.translate(
       output = output,
-      erdEligible = request.erdEligible!!,
+      request = request,
       remandDays = mapper.remandDays(request),
-      taggedBailDays = request.taggedBailAdjustment?.days ?: 0,
     )
   }
 }
