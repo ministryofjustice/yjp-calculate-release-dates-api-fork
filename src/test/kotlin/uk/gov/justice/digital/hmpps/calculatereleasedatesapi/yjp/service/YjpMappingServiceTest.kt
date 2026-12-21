@@ -14,6 +14,7 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Duration
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.Offence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SentenceAdjustments
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.SentenceCalculation
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.AdjustmentParameters
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.EffectiveDates
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.InputSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.YjpInput
@@ -76,7 +77,7 @@ class YjpMappingServiceTest {
         YjpOutput(
           calculatedTerms = listOf(),
           effectiveDates = EffectiveDates(),
-          effectiveDatesPastAdjustments = null,
+          effectiveDatesPastAdjustments = listOf(),
           ltd = null,
           etd = null,
           erd = null,
@@ -100,7 +101,7 @@ class YjpMappingServiceTest {
       val result = yjpMappingService.map(calculationOutput)
 
       assertThat(result.calculatedTerms).isEmpty()
-      assertThat(result.effectiveDatesPastAdjustments).isNull()
+      assertThat(result.effectiveDatesPastAdjustments).isEmpty()
     }
   }
 
@@ -224,13 +225,14 @@ class YjpMappingServiceTest {
       assertThat(result.effectiveDates?.tused).isNull()
     }
 
-    // for verification, the engine's SED and MTD are the same as the YJP API's SLED and MTD, after adjustments
+    // verify - the use of calculationResult.dates for the effective dates, not the sentence's adjusted dates, which are used for the calculated terms
     @Test
-    fun `uses the adjusted dates, not the sentence's unadjusted dates`() {
-      val adjustedSled = UNADJUSTED_SLED.minusDays(15)
-      val adjustedMtd = UNADJUSTED_MTD.minusDays(15)
+    fun `uses the adjusted dates, not the unadjusted dates of the sentence`() {
+      val testRemandDays:Long = 15
+      val adjustedSled = UNADJUSTED_SLED.minusDays(testRemandDays)
+      val adjustedMtd = UNADJUSTED_MTD.minusDays(testRemandDays)
       val calculationOutput = emptyCalculationOutput.copy(
-        sentences = listOf(calculatedDtoSentence(remandDays = 15)),
+        sentences = listOf(calculatedDtoSentence(remandDays = testRemandDays)),
         calculationResult = emptyCalculationResult.copy(dates = mapOf(ReleaseDateType.SED to adjustedSled, ReleaseDateType.MTD to adjustedMtd)),
       )
 
@@ -240,6 +242,7 @@ class YjpMappingServiceTest {
       assertThat(result.effectiveDates?.mtd).isEqualTo(adjustedMtd)
     }
 
+    // verify correct method of totaling remand and tagged bail days, as YJP API does not expose them separately
     @Test
     fun `totals remand and tagged bail days`() {
       val calculationOutput = emptyCalculationOutput.copy(
@@ -247,7 +250,7 @@ class YjpMappingServiceTest {
       )
 
       val result = yjpMappingService.map(calculationOutput)
-      // verifiy correct method of totaling remand and tagged bail days, as YJP API does not expose them separately
+      
       assertThat(result.effectiveDates?.totalNumberOfRemandAndTaggedBailDays).isEqualTo(19)
     }
 
@@ -302,7 +305,7 @@ class YjpMappingServiceTest {
     }
 
     @Test
-    fun `uses the sentence's unadjusted sled and mtd, not the adjusted dates`() {
+    fun `uses the unadjusted sled and mtd of the sentence, not the adjusted dates`() {
       val calculationOutput = emptyCalculationOutput.copy(
         sentences = listOf(calculatedDtoSentence(remandDays = 15)),
         calculationResult = emptyCalculationResult.copy(
@@ -456,14 +459,115 @@ class YjpMappingServiceTest {
   inner class PastAdjustmentsLog {
 
     @Test
-    fun `is not mapped, as the engine keeps no log of the dates before each adjustment`() {
+    fun `is empty when there are no adjustments`() {
+      val calculationOutput = emptyCalculationOutput.copy(
+        sentences = listOf(calculatedDtoSentence()),
+      )
+
+      val result = yjpMappingService.map(calculationOutput)
+
+      assertThat(result.effectiveDatesPastAdjustments).isEmpty()
+    }
+
+    @Test
+    fun `has one remand step holding the dates before remand was applied`() {
+      val calculationOutput = emptyCalculationOutput.copy(
+        sentences = listOf(calculatedDtoSentence(remandDays = 15)),
+      )
+
+      val result = yjpMappingService.map(calculationOutput)
+
+      val step = result.effectiveDatesPastAdjustments!!.single()
+      assertThat(step.adjustmentReason).isEqualTo("remand")
+      assertThat(step.pastEffectiveDates).isEqualTo(
+        EffectiveDates(totalNumberOfRemandAndTaggedBailDays = 0, sled = UNADJUSTED_SLED, mtd = UNADJUSTED_MTD),
+      )
+    }
+
+    @Test
+    fun `gives the remand start date as the sentence date minus the remand days`() {
+      val calculationOutput = emptyCalculationOutput.copy(
+        sentences = listOf(calculatedDtoSentence(remandDays = 15)),
+      )
+
+      val result = yjpMappingService.map(calculationOutput)
+
+      val step = result.effectiveDatesPastAdjustments!!.single()
+      assertThat(step.adjustmentParameters).isEqualTo(
+        AdjustmentParameters(name = "remand", startDate = LocalDate.of(2026, 6, 14)),
+      )
+    }
+
+    @Test
+    fun `has one tagged bail step with the number of days`() {
+      val calculationOutput = emptyCalculationOutput.copy(
+        sentences = listOf(calculatedDtoSentence(taggedBailDays = 15)),
+      )
+
+      val result = yjpMappingService.map(calculationOutput)
+
+      val step = result.effectiveDatesPastAdjustments!!.single()
+      assertThat(step.adjustmentReason).isEqualTo("taggedBail")
+      assertThat(step.adjustmentParameters).isEqualTo(AdjustmentParameters(name = "taggedBail", days = 15))
+      assertThat(step.pastEffectiveDates).isEqualTo(
+        EffectiveDates(totalNumberOfRemandAndTaggedBailDays = 0, sled = UNADJUSTED_SLED, mtd = UNADJUSTED_MTD),
+      )
+    }
+
+    @Test
+    fun `applies remand before tagged bail`() {
       val calculationOutput = emptyCalculationOutput.copy(
         sentences = listOf(calculatedDtoSentence(remandDays = 15, taggedBailDays = 4)),
       )
 
       val result = yjpMappingService.map(calculationOutput)
 
-      assertThat(result.effectiveDatesPastAdjustments).isNull()
+      assertThat(result.effectiveDatesPastAdjustments!!.map { it.adjustmentReason })
+        .containsExactly("remand", "taggedBail")
+    }
+
+    @Test
+    fun `the tagged bail step holds the dates after remand was applied`() {
+      val calculationOutput = emptyCalculationOutput.copy(
+        sentences = listOf(calculatedDtoSentence(remandDays = 15, taggedBailDays = 4)),
+      )
+
+      val result = yjpMappingService.map(calculationOutput)
+
+      val taggedBailStep = result.effectiveDatesPastAdjustments!![1]
+      assertThat(taggedBailStep.pastEffectiveDates).isEqualTo(
+        EffectiveDates(
+          totalNumberOfRemandAndTaggedBailDays = 15,
+          sled = LocalDate.of(2027, 5, 13),
+          mtd = LocalDate.of(2026, 11, 27),
+        ),
+      )
+    }
+
+    @Test
+    fun `past dates collapse to the sentence date rather than fall before it`() {
+      // 4 month DTO from 1 June 2026: MTD 31 July 2026 is 61 days in, so 70 days remand overshoots it
+      val sentenceDate = LocalDate.of(2026, 6, 1)
+      val calculationOutput = emptyCalculationOutput.copy(
+        sentences = listOf(
+          calculatedDtoSentence(
+            sentenceDate = sentenceDate,
+            durationMonths = 4,
+            daysInTerm = 122,
+            daysToMtd = 61,
+            unadjustedSled = LocalDate.of(2026, 9, 30),
+            unadjustedMtd = LocalDate.of(2026, 7, 31),
+            remandDays = 70,
+            taggedBailDays = 5,
+            unusedDeductionDays = 14,
+          ),
+        ),
+      )
+
+      val taggedBailStep = yjpMappingService.map(calculationOutput).effectiveDatesPastAdjustments!![1]
+
+      assertThat(taggedBailStep.pastEffectiveDates?.mtd).isEqualTo(sentenceDate)
+      assertThat(taggedBailStep.pastEffectiveDates?.sled).isEqualTo(LocalDate.of(2026, 7, 22))
     }
   }
 

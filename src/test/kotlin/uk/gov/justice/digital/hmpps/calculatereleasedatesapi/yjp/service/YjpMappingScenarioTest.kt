@@ -28,12 +28,6 @@ import java.time.LocalDate
  * YjpMappingServiceTest covers the mapping rules in isolation, with the engine stubbed.
  */
 
-// YJP fields the engine does not provide, so every comparison skips them. The expected outputs still hold
-// YJP's values, to document what YJP returns:
-// - effectiveDatesPastAdjustments: YJP's log of the dates before each adjustment. The engine applies all deductions
-//   at once and keeps no such log, and YjpMappingService only reads engine results, so it is left null.
-private val NOT_PROVIDED_BY_ENGINE = arrayOf("effectiveDatesPastAdjustments")
-
 // Base: 11 month DTO from 29 June 2026, no adjustments, eligible for early release
 private val baseInput = YjpInput(
   offenderName = "Test Offender",
@@ -140,7 +134,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -153,7 +147,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -182,7 +176,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -210,7 +204,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -249,7 +243,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -288,7 +282,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
   }
 
@@ -325,7 +319,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -352,7 +346,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE, "effectiveDates.sled").isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().ignoringFields("effectiveDates.sled").isEqualTo(expected)
       assertThat(actual.effectiveDates?.sled).isEqualTo(LocalDate.of(2026, 7, 31)) // YJP: 2026-07-22
     }
 
@@ -380,7 +374,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE, "effectiveDates.sled").isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().ignoringFields("effectiveDates.sled").isEqualTo(expected)
       assertThat(actual.effectiveDates?.sled).isEqualTo(LocalDate.of(2026, 7, 31)) // YJP: 2026-06-01
     }
 
@@ -418,7 +412,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE, "effectiveDates.sled").isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().ignoringFields("effectiveDates.sled").isEqualTo(expected)
       assertThat(actual.effectiveDates?.sled).isEqualTo(LocalDate.of(2026, 7, 31)) // YJP: 2026-07-22
     }
   }
@@ -456,7 +450,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE, "effectiveDates.sled").isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().ignoringFields("effectiveDates.sled").isEqualTo(expected)
       assertThat(actual.effectiveDates?.sled).isEqualTo(LocalDate.of(2026, 10, 14)) // YJP: 2026-09-30
     }
 
@@ -469,7 +463,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE, "effectiveDates.sled").isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().ignoringFields("effectiveDates.sled").isEqualTo(expected)
       assertThat(actual.effectiveDates?.sled).isEqualTo(LocalDate.of(2026, 10, 14)) // YJP: 2026-09-30
     }
   }
@@ -509,7 +503,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -539,7 +533,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -549,7 +543,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
 
     @Test
@@ -579,7 +573,7 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
       val actual = calculateAndMap(input)
 
-      assertThat(actual).usingRecursiveComparison().ignoringFields(*NOT_PROVIDED_BY_ENGINE).isEqualTo(expected)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
     }
   }
 }
