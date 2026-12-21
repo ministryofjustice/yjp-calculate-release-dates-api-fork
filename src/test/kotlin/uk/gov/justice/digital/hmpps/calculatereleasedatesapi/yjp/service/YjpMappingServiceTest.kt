@@ -470,16 +470,16 @@ class YjpMappingServiceTest {
     }
 
     @Test
-    fun `has one remand step holding the dates before remand was applied`() {
+    fun `has one remand log entry holding the dates before remand was applied`() {
       val calculationOutput = emptyCalculationOutput.copy(
         sentences = listOf(calculatedDtoSentence(remandDays = 15)),
       )
 
       val result = yjpMappingService.map(calculationOutput)
 
-      val step = result.effectiveDatesPastAdjustments!!.single()
-      assertThat(step.adjustmentReason).isEqualTo("remand")
-      assertThat(step.pastEffectiveDates).isEqualTo(
+      val remandLogEntry = result.effectiveDatesPastAdjustments!!.single()
+      assertThat(remandLogEntry.adjustmentReason).isEqualTo("remand")
+      assertThat(remandLogEntry.pastEffectiveDates).isEqualTo(
         EffectiveDates(totalNumberOfRemandAndTaggedBailDays = 0, sled = UNADJUSTED_SLED, mtd = UNADJUSTED_MTD),
       )
     }
@@ -492,24 +492,24 @@ class YjpMappingServiceTest {
 
       val result = yjpMappingService.map(calculationOutput)
 
-      val step = result.effectiveDatesPastAdjustments!!.single()
-      assertThat(step.adjustmentParameters).isEqualTo(
+      val remandLogEntry = result.effectiveDatesPastAdjustments!!.single()
+      assertThat(remandLogEntry.adjustmentParameters).isEqualTo(
         AdjustmentParameters(name = "remand", startDate = LocalDate.of(2026, 6, 14)),
       )
     }
 
     @Test
-    fun `has one tagged bail step with the number of days`() {
+    fun `has one tagged bail log entry with the number of days`() {
       val calculationOutput = emptyCalculationOutput.copy(
         sentences = listOf(calculatedDtoSentence(taggedBailDays = 15)),
       )
 
       val result = yjpMappingService.map(calculationOutput)
 
-      val step = result.effectiveDatesPastAdjustments!!.single()
-      assertThat(step.adjustmentReason).isEqualTo("taggedBail")
-      assertThat(step.adjustmentParameters).isEqualTo(AdjustmentParameters(name = "taggedBail", days = 15))
-      assertThat(step.pastEffectiveDates).isEqualTo(
+      val taggedBailLogEntry = result.effectiveDatesPastAdjustments!!.single()
+      assertThat(taggedBailLogEntry.adjustmentReason).isEqualTo("taggedBail")
+      assertThat(taggedBailLogEntry.adjustmentParameters).isEqualTo(AdjustmentParameters(name = "taggedBail", days = 15))
+      assertThat(taggedBailLogEntry.pastEffectiveDates).isEqualTo(
         EffectiveDates(totalNumberOfRemandAndTaggedBailDays = 0, sled = UNADJUSTED_SLED, mtd = UNADJUSTED_MTD),
       )
     }
@@ -527,15 +527,15 @@ class YjpMappingServiceTest {
     }
 
     @Test
-    fun `the tagged bail step holds the dates after remand was applied`() {
+    fun `the tagged bail log entry holds the dates after remand was applied`() {
       val calculationOutput = emptyCalculationOutput.copy(
         sentences = listOf(calculatedDtoSentence(remandDays = 15, taggedBailDays = 4)),
       )
 
       val result = yjpMappingService.map(calculationOutput)
 
-      val taggedBailStep = result.effectiveDatesPastAdjustments!![1]
-      assertThat(taggedBailStep.pastEffectiveDates).isEqualTo(
+      val taggedBailLogEntry = result.effectiveDatesPastAdjustments!![1]
+      assertThat(taggedBailLogEntry.pastEffectiveDates).isEqualTo(
         EffectiveDates(
           totalNumberOfRemandAndTaggedBailDays = 15,
           sled = LocalDate.of(2027, 5, 13),
@@ -564,10 +564,10 @@ class YjpMappingServiceTest {
         ),
       )
 
-      val taggedBailStep = yjpMappingService.map(calculationOutput).effectiveDatesPastAdjustments!![1]
+      val taggedBailLogEntry = yjpMappingService.map(calculationOutput).effectiveDatesPastAdjustments!![1]
 
-      assertThat(taggedBailStep.pastEffectiveDates?.mtd).isEqualTo(sentenceDate)
-      assertThat(taggedBailStep.pastEffectiveDates?.sled).isEqualTo(LocalDate.of(2026, 7, 22))
+      assertThat(taggedBailLogEntry.pastEffectiveDates?.mtd).isEqualTo(sentenceDate)
+      assertThat(taggedBailLogEntry.pastEffectiveDates?.sled).isEqualTo(LocalDate.of(2026, 7, 22))
     }
   }
 
