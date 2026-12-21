@@ -228,7 +228,7 @@ class YjpMappingServiceTest {
     // verify - the use of calculationResult.dates for the effective dates, not the sentence's adjusted dates, which are used for the calculated terms
     @Test
     fun `uses the adjusted dates, not the unadjusted dates of the sentence`() {
-      val testRemandDays:Long = 15
+      val testRemandDays: Long = 15
       val adjustedSled = UNADJUSTED_SLED.minusDays(testRemandDays)
       val adjustedMtd = UNADJUSTED_MTD.minusDays(testRemandDays)
       val calculationOutput = emptyCalculationOutput.copy(
@@ -250,7 +250,7 @@ class YjpMappingServiceTest {
       )
 
       val result = yjpMappingService.map(calculationOutput)
-      
+
       assertThat(result.effectiveDates?.totalNumberOfRemandAndTaggedBailDays).isEqualTo(19)
     }
 
