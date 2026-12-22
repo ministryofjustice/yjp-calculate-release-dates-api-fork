@@ -173,6 +173,19 @@ class YjpMappingScenarioTest : SpringTestBase() {
     }
 
     @Test
+    fun `remand starting on the sentence date (0 days) and 0 days tagged bail - CRDS vs YJP`() {
+      val input = baseInput.copy(
+        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 29)),
+        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 0),
+      )
+      val yjpExpected = baseExpected
+
+      val crdsEngineOutput = bookingService.calculate(input)
+
+      assertCrdsMatchesYjp(crdsEngineOutput, yjpExpected)
+    }
+
+    @Test
     fun `15 days remand`() {
       val input = baseInput.copy(
         remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
