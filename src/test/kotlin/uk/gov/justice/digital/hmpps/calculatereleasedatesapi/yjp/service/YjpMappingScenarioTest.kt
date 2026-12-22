@@ -185,33 +185,40 @@ class YjpMappingScenarioTest : SpringTestBase() {
       assertCrdsMatchesYjp(crdsEngineOutput, yjpExpected)
     }
 
+    private val fifteenDaysRemandInput = baseInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
+    )
+    private val fifteenDaysRemandExpected = baseExpected.copy(
+      effectiveDates = EffectiveDates(
+        totalNumberOfRemandAndTaggedBailDays = 15,
+        sled = LocalDate.of(2027, 5, 13),
+        mtd = LocalDate.of(2026, 11, 27),
+      ),
+      effectiveDatesPastAdjustments = listOf(
+        EffectiveDatesPastAdjustment(
+          adjustmentReason = "remand",
+          adjustmentParameters = AdjustmentParameters(name = "remand", startDate = LocalDate.of(2026, 6, 14)),
+          pastEffectiveDates = unadjustedElevenMonthDates,
+        ),
+      ),
+      ltd = LocalDate.of(2026, 12, 27),
+      etd = LocalDate.of(2026, 10, 27),
+      erd = LocalDate.of(2026, 10, 27),
+      remandPeriodDays = 15,
+    )
+
     @Test
     fun `15 days remand`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
-      )
-      val expected = baseExpected.copy(
-        effectiveDates = EffectiveDates(
-          totalNumberOfRemandAndTaggedBailDays = 15,
-          sled = LocalDate.of(2027, 5, 13),
-          mtd = LocalDate.of(2026, 11, 27),
-        ),
-        effectiveDatesPastAdjustments = listOf(
-          EffectiveDatesPastAdjustment(
-            adjustmentReason = "remand",
-            adjustmentParameters = AdjustmentParameters(name = "remand", startDate = LocalDate.of(2026, 6, 14)),
-            pastEffectiveDates = unadjustedElevenMonthDates,
-          ),
-        ),
-        ltd = LocalDate.of(2026, 12, 27),
-        etd = LocalDate.of(2026, 10, 27),
-        erd = LocalDate.of(2026, 10, 27),
-        remandPeriodDays = 15,
-      )
+      val actual = calculateAndMap(fifteenDaysRemandInput)
 
-      val actual = calculateAndMap(input)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(fifteenDaysRemandExpected)
+    }
 
-      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
+    @Test
+    fun `15 days remand - CRDS vs YJP`() {
+      val crdsEngineOutput = bookingService.calculate(fifteenDaysRemandInput)
+
+      assertCrdsMatchesYjp(crdsEngineOutput, fifteenDaysRemandExpected)
     }
 
     @Test
