@@ -7,21 +7,25 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCal
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCalculationResponse
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpValidationError
 
-/** validate -> map to a Booking -> run the existing CRDS engine -> translate. Nothing is saved. */
+/** validate request -> map to a Booking -> run the existing CRDS engine -> run CRDS checks on the result -> translate. Nothing is saved. */
 @Service
 class YjpDtoCalculationService(
-  private val validator: YjpDtoRequestValidator,
+  private val requestValidator: YjpDtoRequestValidator,
+  private val calculationValidator: YjpCalculationValidator,
   private val mapper: YjpEngineInputMapper,
   private val calculationService: CalculationService,
   private val translator: YjpResultTranslator,
 ) {
 
   fun calculate(request: YjpDtoCalculationRequest): YjpDtoCalculationResponse {
-    val errors = validator.validate(request)
-    if (errors.isNotEmpty()) throw YjpValidationException(errors)
+    val requestErrors = requestValidator.validate(request)
+    if (requestErrors.isNotEmpty()) throw YjpValidationException(requestErrors)
 
     val booking = mapper.toBooking(request)
     val output = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
+    val calculationErrors = calculationValidator.validate(output, booking)
+    if (calculationErrors.isNotEmpty()) throw YjpValidationException(calculationErrors)
+
     return translator.translate(
       output = output,
       request = request,

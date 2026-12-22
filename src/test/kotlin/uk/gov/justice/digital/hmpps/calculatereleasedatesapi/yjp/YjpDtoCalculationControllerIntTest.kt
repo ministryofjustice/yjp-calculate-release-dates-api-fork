@@ -116,6 +116,17 @@ class YjpDtoCalculationControllerIntTest : IntegrationTestBase() {
   }
 
   @Test
+  fun `tagged bail longer than the custodial period is rejected by the CRDS check`() {
+    // A 4 month DTO is released at the 2 month midpoint, so 100 days of tagged bail puts release before the sentence date
+    val body = post(
+      """{"dateOfBirth":"2011-01-01","erdEligible":true,"taggedBailAdjustment":{"name":"taggedBail","days":100},"inputIndividualSentences":[{"from":"2026-07-01","durationMonths":4}]}""",
+      roles = listOf(YJP_ROLE),
+    ).expectStatus().isBadRequest.json()
+
+    assertThat(body["errors"].map { it["message"].asText() }).containsExactly("The amount of tagged bail exceeds the custodial period")
+  }
+
+  @Test
   fun `missing fields and malformed JSON give 400 errors, not the global error handler`() {
     val missing = post("""{"inputIndividualSentences":[]}""", roles = listOf(YJP_ROLE))
       .expectStatus().isBadRequest.json()
