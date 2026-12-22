@@ -207,6 +207,7 @@
     "output": {
       "calculatedTerms": [
         {
+          "_comment": "this is the state of the effective dates after the adjustment was applied",
           "inputSentence": {
             "from": "2026-06-29",
             "durationMonths": 11
@@ -214,6 +215,7 @@
           "totalDaysInTerm": 334,
           "totalDaysMTD": 167,
           "sled": {
+            "_comment": "initial value pre adjustment",
             "data": "2027-05-28",
             "metadata": {
               "dayOfWeek": "Friday",
@@ -221,6 +223,7 @@
             }
           },
           "mtd": {
+            "_comment": "initial value pre adjustment",
             "data": "2026-12-12",
             "metadata": {
               "dayOfWeek": "Saturday",
@@ -230,18 +233,23 @@
         }
       ],
       "effectiveDates": {
+      "_comment": "15 days of adjustment",
         "totalNumberOfRemandAndTaggedBailDays": 15,
         "sled": {
+          "_comment": "this is past adjustment",
           "data": "2027-05-13",
           "metadata": {
+            "_comment": "workings out of how the adjustmnet was applied",
             "dayOfWeek": "Thursday",
             "status": "applied",
             "message": "28 May 2027 minus 15 days"
           }
         },
         "mtd": {
+          "_comment": "this is past adjustment",
           "data": "2026-11-27",
           "metadata": {
+            "_comment": "workings out of how the adjustmnet was applied",
             "dayOfWeek": "Friday",
             "status": "applied",
             "message": "12 December 2026 minus 15 days"
@@ -249,16 +257,21 @@
         },
         "TUSED": "1970-01-01"
       },
+      "_comment": "this is a log of adjustments",
       "effectiveDatesPastAdjustments": [
         {
+          "_comment": "in this case adjustment was a remand",
           "adjustmentReason": "remand",
           "adjustmentParameters": {
             "name": "remand",
+            "_comment": "and it started here",
             "startDate": "2026-06-14"
           },
           "pastEffectiveDates": {
+            "_comment": "this is the state of the effective dates before the adjustment was applied",
             "totalNumberOfRemandAndTaggedBailDays": 0,
             "sled": {
+              "_comment": "we started with is value",
               "data": "2027-05-28",
               "metadata": {
                 "dayOfWeek": "Friday",
@@ -267,6 +280,7 @@
               }
             },
             "mtd": {
+              "_comment": "we started with is value",
               "data": "2026-12-12",
               "metadata": {
                 "dayOfWeek": "Saturday",
