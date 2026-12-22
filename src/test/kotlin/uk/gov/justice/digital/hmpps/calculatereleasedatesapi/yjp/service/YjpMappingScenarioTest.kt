@@ -221,32 +221,39 @@ class YjpMappingScenarioTest : SpringTestBase() {
       assertCrdsMatchesYjp(crdsEngineOutput, fifteenDaysRemandExpected)
     }
 
+    private val fifteenDaysTaggedBailInput = baseInput.copy(
+      taggedBailAdjustment = YouthTaggedBailAdjustment(days = 15),
+    )
+    private val fifteenDaysTaggedBailExpected = baseExpected.copy(
+      effectiveDates = EffectiveDates(
+        totalNumberOfRemandAndTaggedBailDays = 15,
+        sled = LocalDate.of(2027, 5, 13),
+        mtd = LocalDate.of(2026, 11, 27),
+      ),
+      effectiveDatesPastAdjustments = listOf(
+        EffectiveDatesPastAdjustment(
+          adjustmentReason = "taggedBail",
+          adjustmentParameters = AdjustmentParameters(name = "taggedBail", days = 15),
+          pastEffectiveDates = unadjustedElevenMonthDates,
+        ),
+      ),
+      ltd = LocalDate.of(2026, 12, 27),
+      etd = LocalDate.of(2026, 10, 27),
+      erd = LocalDate.of(2026, 10, 27),
+    )
+
     @Test
     fun `15 days tagged bail`() {
-      val input = baseInput.copy(
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 15),
-      )
-      val expected = baseExpected.copy(
-        effectiveDates = EffectiveDates(
-          totalNumberOfRemandAndTaggedBailDays = 15,
-          sled = LocalDate.of(2027, 5, 13),
-          mtd = LocalDate.of(2026, 11, 27),
-        ),
-        effectiveDatesPastAdjustments = listOf(
-          EffectiveDatesPastAdjustment(
-            adjustmentReason = "taggedBail",
-            adjustmentParameters = AdjustmentParameters(name = "taggedBail", days = 15),
-            pastEffectiveDates = unadjustedElevenMonthDates,
-          ),
-        ),
-        ltd = LocalDate.of(2026, 12, 27),
-        etd = LocalDate.of(2026, 10, 27),
-        erd = LocalDate.of(2026, 10, 27),
-      )
+      val actual = calculateAndMap(fifteenDaysTaggedBailInput)
 
-      val actual = calculateAndMap(input)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(fifteenDaysTaggedBailExpected)
+    }
 
-      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
+    @Test
+    fun `15 days tagged bail - CRDS vs YJP`() {
+      val crdsEngineOutput = bookingService.calculate(fifteenDaysTaggedBailInput)
+
+      assertCrdsMatchesYjp(crdsEngineOutput, fifteenDaysTaggedBailExpected)
     }
 
     @Test
