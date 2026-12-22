@@ -6,7 +6,7 @@ data class YjpOutput(
   val calculatedTerms: List<CalculatedTerm>? = null,
   val effectiveDates: EffectiveDates? = null,
   val effectiveDatesPastAdjustments: List<EffectiveDatesPastAdjustment>? = null,
-  val ltd: LocalDate? = null,
+  val ltd: LocalDate? = null, 
   val etd: LocalDate? = null,
   val erd: LocalDate? = null,
   val unusedAdjustmentDays: Int? = null,

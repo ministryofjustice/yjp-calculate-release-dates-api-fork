@@ -27,9 +27,9 @@ import java.time.temporal.ChronoUnit
  * - etd / ltd: calculationResult.dates ETD and LTD
  * - erd: not produced by the engine. In YJP it equals ETD when the child is ERD eligible, which only the input knows
  * - unusedAdjustmentDays: deductions beyond the custodial period (engine's numberOfDaysToAddToLicenceExpiryDate)
- * - effectiveDatesPastAdjustments: YJP's log of the dates before each adjustment. The engine applies all deductions
- *   at once and keeps no such log, so it is laid out here from engine values (the unadjusted dates and the
- *   adjustment days), one step per adjustment: remand first, then tagged bail, as in the YJP API
+ * - effectiveDatesPastAdjustments: the dates as they were before each adjustment. The engine applies all deductions
+ *   at once and keeps no record of them, so they are laid out here from engine values (the unadjusted dates and the
+ *   adjustment days), one per adjustment: remand first, then tagged bail, as in the YJP API
  */
 @Service
 class YjpMappingService {
@@ -53,7 +53,7 @@ class YjpMappingService {
         mtd = dates[ReleaseDateType.MTD],
         tused = dates[ReleaseDateType.TUSED],
       ),
-      effectiveDatesPastAdjustments = firstSentence?.let { toPastAdjustments(it) } ?: emptyList(),
+      effectiveDatesPastAdjustments = firstSentence?.let { toEffectiveDatesPastAdjustments(it) } ?: emptyList(),
       ltd = dates[ReleaseDateType.LTD],
       etd = etd,
       erd = if (yjpInput?.erdEligible == true) etd else null,
@@ -79,38 +79,39 @@ class YjpMappingService {
   }
 
   /*
-   * A log of the adjustments applied, in the YJP API's order: remand first, then tagged bail.
-   * Each entry holds the effective dates as they were BEFORE that adjustment. Adjustments of 0 days are left out.
+   * The past adjustments, one per adjustment applied, in the YJP API's order: remand first, then tagged bail.
+   * Each one holds the effective dates as they were BEFORE that adjustment. Adjustments of 0 days are left out.
    */
-  private fun toPastAdjustments(sentence: CalculableSentence): List<EffectiveDatesPastAdjustment> {
+  private fun toEffectiveDatesPastAdjustments(sentence: CalculableSentence): List<EffectiveDatesPastAdjustment> {
     val remandDays = sentence.sentenceCalculation.adjustments.remand.toInt()
     val taggedBailDays = sentence.sentenceCalculation.adjustments.taggedBail.toInt()
+    val pastAdjustments = mutableListOf<EffectiveDatesPastAdjustment>()
 
-    val remandStep = if (remandDays > 0) {
-      EffectiveDatesPastAdjustment(
-        adjustmentReason = "remand",
-        // YjpBookingService counts remand from its start date up to the day before sentencing,
-        // so the start date is the sentence date minus the remand days
-        adjustmentParameters = AdjustmentParameters(name = "remand", startDate = sentence.sentencedAt.minusDays(remandDays.toLong())),
-        // Remand is applied first, so nothing has been deducted before it
-        pastEffectiveDates = effectiveDatesAfterDeducting(0, sentence),
+    if (remandDays > 0) {
+      pastAdjustments.add(
+        EffectiveDatesPastAdjustment(
+          adjustmentReason = "remand",
+          // YjpBookingService counts remand from its start date up to the day before sentencing,
+          // so the start date is the sentence date minus the remand days
+          adjustmentParameters = AdjustmentParameters(name = "remand", startDate = sentence.sentencedAt.minusDays(remandDays.toLong())),
+          // Remand is applied first, so nothing has been deducted before it
+          pastEffectiveDates = effectiveDatesAfterDeducting(0, sentence),
+        ),
       )
-    } else {
-      null
     }
 
-    val taggedBailStep = if (taggedBailDays > 0) {
-      EffectiveDatesPastAdjustment(
-        adjustmentReason = "taggedBail",
-        adjustmentParameters = AdjustmentParameters(name = "taggedBail", days = taggedBailDays),
-        // Tagged bail is applied after remand, so only the remand days have been deducted before it
-        pastEffectiveDates = effectiveDatesAfterDeducting(remandDays, sentence),
+    if (taggedBailDays > 0) {
+      pastAdjustments.add(
+        EffectiveDatesPastAdjustment(
+          adjustmentReason = "taggedBail",
+          adjustmentParameters = AdjustmentParameters(name = "taggedBail", days = taggedBailDays),
+          // Tagged bail is applied after remand, so only the remand days have been deducted before it
+          pastEffectiveDates = effectiveDatesAfterDeducting(remandDays, sentence),
+        ),
       )
-    } else {
-      null
     }
 
-    return listOfNotNull(remandStep, taggedBailStep)
+    return pastAdjustments
   }
 
   // The sentence's unadjusted SLED and MTD with the given number of days deducted
