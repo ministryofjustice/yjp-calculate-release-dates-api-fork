@@ -61,11 +61,17 @@ class YjpEngineInputMapper {
     )
   }
 
-  /** Calendar days from the remand start to the first sentence date, as in the YJP API's calculateRemandDays. */
-  fun remandDays(request: YjpDtoCalculationRequest): Int = request.remandAdjustment
-    ?.let { ChronoUnit.DAYS.between(it.startDate, request.inputIndividualSentences.first().from).toInt() }
-    ?.coerceAtLeast(0)
-    ?: 0
+  /**
+   * The number of remand days before the first sentence (as in the YJP API's calculateRemandDays)
+   * Returns 0 when there is no remand, or when the remand starts on or after the sentence date.
+   */
+  fun remandDays(request: YjpDtoCalculationRequest): Int {
+    val remand = request.remandAdjustment ?: return 0
+    val sentenceStartDate = request.inputIndividualSentences.first().from
+
+    val daysOnRemand = ChronoUnit.DAYS.between(remand.startDate, sentenceStartDate).toInt()
+    return maxOf(daysOnRemand, 0)
+  }
 
   companion object {
     fun termKey(index: Int) = "term-$index"
