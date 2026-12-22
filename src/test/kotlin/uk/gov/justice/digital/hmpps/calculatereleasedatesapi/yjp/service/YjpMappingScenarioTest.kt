@@ -256,43 +256,50 @@ class YjpMappingScenarioTest : SpringTestBase() {
       assertCrdsMatchesYjp(crdsEngineOutput, fifteenDaysTaggedBailExpected)
     }
 
+    private val fifteenDaysRemandAndFourDaysTaggedBailInput = baseInput.copy(
+      remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
+      taggedBailAdjustment = YouthTaggedBailAdjustment(days = 4),
+    )
+    private val fifteenDaysRemandAndFourDaysTaggedBailExpected = baseExpected.copy(
+      effectiveDates = EffectiveDates(
+        totalNumberOfRemandAndTaggedBailDays = 19,
+        sled = LocalDate.of(2027, 5, 9),
+        mtd = LocalDate.of(2026, 11, 23),
+      ),
+      effectiveDatesPastAdjustments = listOf(
+        EffectiveDatesPastAdjustment(
+          adjustmentReason = "remand",
+          adjustmentParameters = AdjustmentParameters(name = "remand", startDate = LocalDate.of(2026, 6, 14)),
+          pastEffectiveDates = unadjustedElevenMonthDates,
+        ),
+        EffectiveDatesPastAdjustment(
+          adjustmentReason = "taggedBail",
+          adjustmentParameters = AdjustmentParameters(name = "taggedBail", days = 4),
+          pastEffectiveDates = EffectiveDates(
+            totalNumberOfRemandAndTaggedBailDays = 15,
+            sled = LocalDate.of(2027, 5, 13),
+            mtd = LocalDate.of(2026, 11, 27),
+          ),
+        ),
+      ),
+      ltd = LocalDate.of(2026, 12, 23),
+      etd = LocalDate.of(2026, 10, 23),
+      erd = LocalDate.of(2026, 10, 23),
+      remandPeriodDays = 15,
+    )
+
     @Test
     fun `15 days remand and 4 days tagged bail`() {
-      val input = baseInput.copy(
-        remandAdjustment = YouthRemandAdjustment(startDate = LocalDate.of(2026, 6, 14)),
-        taggedBailAdjustment = YouthTaggedBailAdjustment(days = 4),
-      )
-      val expected = baseExpected.copy(
-        effectiveDates = EffectiveDates(
-          totalNumberOfRemandAndTaggedBailDays = 19,
-          sled = LocalDate.of(2027, 5, 9),
-          mtd = LocalDate.of(2026, 11, 23),
-        ),
-        effectiveDatesPastAdjustments = listOf(
-          EffectiveDatesPastAdjustment(
-            adjustmentReason = "remand",
-            adjustmentParameters = AdjustmentParameters(name = "remand", startDate = LocalDate.of(2026, 6, 14)),
-            pastEffectiveDates = unadjustedElevenMonthDates,
-          ),
-          EffectiveDatesPastAdjustment(
-            adjustmentReason = "taggedBail",
-            adjustmentParameters = AdjustmentParameters(name = "taggedBail", days = 4),
-            pastEffectiveDates = EffectiveDates(
-              totalNumberOfRemandAndTaggedBailDays = 15,
-              sled = LocalDate.of(2027, 5, 13),
-              mtd = LocalDate.of(2026, 11, 27),
-            ),
-          ),
-        ),
-        ltd = LocalDate.of(2026, 12, 23),
-        etd = LocalDate.of(2026, 10, 23),
-        erd = LocalDate.of(2026, 10, 23),
-        remandPeriodDays = 15,
-      )
+      val actual = calculateAndMap(fifteenDaysRemandAndFourDaysTaggedBailInput)
 
-      val actual = calculateAndMap(input)
+      assertThat(actual).usingRecursiveComparison().isEqualTo(fifteenDaysRemandAndFourDaysTaggedBailExpected)
+    }
 
-      assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
+    @Test
+    fun `15 days remand and 4 days tagged bail - CRDS vs YJP`() {
+      val crdsEngineOutput = bookingService.calculate(fifteenDaysRemandAndFourDaysTaggedBailInput)
+
+      assertCrdsMatchesYjp(crdsEngineOutput, fifteenDaysRemandAndFourDaysTaggedBailExpected)
     }
 
     @Test
