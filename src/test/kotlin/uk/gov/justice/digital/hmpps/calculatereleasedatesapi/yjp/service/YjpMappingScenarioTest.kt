@@ -6,7 +6,9 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.ReleaseDateType
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.integration.SpringTestBase
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.CalculationOutput
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.CalculationService
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.AdjustmentParameters
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.external.CalculatedTerm
@@ -123,6 +125,16 @@ class YjpMappingScenarioTest : SpringTestBase() {
 
   private fun calculateAndMap(input: YjpInput): YjpOutput = mappingService.map(bookingService.calculate(input), input)
 
+  // Compares each date the CRDS engine calculates with the field holding the same date in YJP's output
+  private fun assertCrdsMatchesYjp(crdsEngineOutput: CalculationOutput, yjpExpected: YjpOutput) {
+    val crdsDates = crdsEngineOutput.calculationResult.dates
+    assertThat(crdsDates[ReleaseDateType.SED]).`as`("SED vs effectiveDates.sled").isEqualTo(yjpExpected.effectiveDates?.sled)
+    assertThat(crdsDates[ReleaseDateType.MTD]).`as`("MTD vs effectiveDates.mtd").isEqualTo(yjpExpected.effectiveDates?.mtd)
+    assertThat(crdsDates[ReleaseDateType.ETD]).`as`("ETD vs etd").isEqualTo(yjpExpected.etd)
+    assertThat(crdsDates[ReleaseDateType.LTD]).`as`("LTD vs ltd").isEqualTo(yjpExpected.ltd)
+    assertThat(crdsDates[ReleaseDateType.ESED]).`as`("ESED vs calculatedTerms.sled").isEqualTo(yjpExpected.calculatedTerms?.first()?.sled)
+  }
+
   @Nested
   @DisplayName("11 month DTO with remand and tagged bail")
   inner class RemandAndTaggedBail {
@@ -135,6 +147,16 @@ class YjpMappingScenarioTest : SpringTestBase() {
       val actual = calculateAndMap(input)
 
       assertThat(actual).usingRecursiveComparison().isEqualTo(expected)
+    }
+
+    @Test
+    fun `no adjustments - CRDS vs YJP`() {
+      val input = baseInput
+      val yjpExpected = baseExpected
+
+      val crdsEngineOutput = bookingService.calculate(input)
+
+      assertCrdsMatchesYjp(crdsEngineOutput, yjpExpected)
     }
 
     @Test
