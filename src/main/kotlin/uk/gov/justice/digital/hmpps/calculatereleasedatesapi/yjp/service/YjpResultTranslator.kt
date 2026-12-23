@@ -33,6 +33,7 @@ class YjpResultTranslator {
     remandDays: Int,
   ): YjpDtoCalculationResponse {
     val erdEligible = requireNotNull(request.erdEligible) { "erdEligible is checked by the validator" }
+    // TODO(yjp): use request.remandDays() and taggedBailDays() from YjpRequestDeductions.kt, and drop the remandDays parameter
     val taggedBailDays = request.taggedBailAdjustment?.days ?: 0
     val dates = output.calculationResult.dates
 
@@ -66,6 +67,7 @@ class YjpResultTranslator {
       calculatedTerms = output.sentences.map { sentence ->
         val calculation = sentence.sentenceCalculation
         //TODO after introduction of consecutive this should no longer be hardcoded
+        // TODO(yjp): until then, request.firstTerm() from YjpRequestDeductions.kt names this rule
         val inputSentece: YjpDtoSentence = request.inputIndividualSentences[0]
         YjpCalculatedTerm(
           inputSentence = YjpInputSentence(from = inputSentece.from, durationMonths = inputSentece.durationMonths),

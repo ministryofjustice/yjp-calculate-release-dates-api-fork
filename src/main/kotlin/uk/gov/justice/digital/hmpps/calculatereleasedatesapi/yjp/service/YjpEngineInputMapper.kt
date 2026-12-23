@@ -34,6 +34,7 @@ class YjpEngineInputMapper {
     }
 
     // Deductions are linked to the first term, as in the YJP API
+    // TODO(yjp): use request.firstTerm(), remandDays() and taggedBailDays() from YjpRequestDeductions.kt
     val firstSentenceDate = terms.first().from
     val adjustments = Adjustments()
     val remandDays = remandDays(request)
@@ -61,6 +62,7 @@ class YjpEngineInputMapper {
     )
   }
 
+  // TODO(yjp): replace with request.remandDays() from YjpRequestDeductions.kt, which is a copy of this
   /**
    * The number of remand days before the first sentence (as in the YJP API's calculateRemandDays)
    * Returns 0 when there is no remand, or when the remand starts on or after the sentence date.

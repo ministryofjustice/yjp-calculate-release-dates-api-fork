@@ -29,6 +29,7 @@ class YjpDtoCalculationService(
     return translator.translate(
       output = output,
       request = request,
+      // TODO(yjp): remove once the translator uses request.remandDays() from YjpRequestDeductions.kt
       remandDays = mapper.remandDays(request),
     )
   }
