@@ -55,6 +55,18 @@ class YjpDtoRequestValidatorTest {
     )
   }
 
+  @Test
+  fun `sentences from 4 to 24 months are accepted, shorter or longer are not`() {
+    val request = validRequest().copy(
+      inputIndividualSentences = listOf(3, 4, 24, 25).map { YjpDtoSentence(from = SENTENCE_DATE, durationMonths = it) },
+    )
+
+    assertThat(validator.validate(request)).containsExactlyInAnyOrder(
+      YjpValidationError("inputIndividualSentences[0].durationMonths", YjpDtoRequestValidator.SENTENCE_LENGTH_OUT_OF_RANGE),
+      YjpValidationError("inputIndividualSentences[3].durationMonths", YjpDtoRequestValidator.SENTENCE_LENGTH_OUT_OF_RANGE),
+    )
+  }
+
   private fun validRequest() = YjpDtoCalculationRequest(
     dateOfBirth = LocalDate.of(2011, 1, 1),
     erdEligible = true,
