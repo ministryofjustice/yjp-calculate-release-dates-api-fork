@@ -9,6 +9,7 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpAdjust
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpCalculatedTerm
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCalculationRequest
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCalculationResponse
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoSentence
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpEffectiveDates
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpFinalDate
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpFinalDateMetadata
@@ -34,14 +35,17 @@ class YjpResultTranslator {
     val erdEligible = requireNotNull(request.erdEligible) { "erdEligible is checked by the validator" }
     val taggedBailDays = request.taggedBailAdjustment?.days ?: 0
     val dates = output.calculationResult.dates
+
     val etdDate = dates[ReleaseDateType.ETD]
-    val ltdDate = dates[ReleaseDateType.LTD]
     val etd = YjpMetadataBuilder.transferDate(etdDate, transferStatus(output, etdDate) { it.earlyTransferDate })
+
+    val ltdDate = dates[ReleaseDateType.LTD]
     val ltd = YjpMetadataBuilder.transferDate(ltdDate, transferStatus(output, ltdDate) { it.latestTransferDate })
+
     // The engine has no ERD for a DTO. YJP API rule: the ERD is the ETD when eligible.
     val erd = if (erdEligible) etd else YjpMetadataBuilder.transferDate(null, NOT_ELIGIBLE)
 
-    // Like the YJP API, the effective-date wording is based on the first term
+    // TODO temp - get just first term, to refactor after consecutive is introduced
     val firstTerm = output.sentences.first()
     val firstCalculation = firstTerm.sentenceCalculation
     val totalDeductionDays = remandDays + taggedBailDays
@@ -52,15 +56,19 @@ class YjpResultTranslator {
       remandDays = remandDays,
       taggedBailDays = taggedBailDays,
     )
-    // The engine writes SED, not SLED, for a DTO
-    val effectiveSled = requireNotNull(dates[ReleaseDateType.SLED] ?: dates[ReleaseDateType.SED]) { "Engine returned no SED or SLED" }
+
+    // A DTO's expiry date is a SED: the engine gives a DTO SED, MTD, ETD and LTD, never SLED
+    check(ReleaseDateType.SLED !in dates) { "Engine returned a SLED for a DTO-only booking" }
+    val effectiveSled = requireNotNull(dates[ReleaseDateType.SED]) { "Engine returned no SED" }
     val effectiveMtd = requireNotNull(dates[ReleaseDateType.MTD]) { "Engine returned no MTD" }
 
     return YjpDtoCalculationResponse(
       calculatedTerms = output.sentences.map { sentence ->
         val calculation = sentence.sentenceCalculation
+        //TODO after introduction of consecutive this should no longer be hardcoded
+        val inputSentece: YjpDtoSentence = request.inputIndividualSentences[0]
         YjpCalculatedTerm(
-          inputSentence = inputSentenceFor(request, sentence.sentencedAt),
+          inputSentence = YjpInputSentence(from = inputSentece.from, durationMonths = inputSentece.durationMonths),
           sentencedAt = sentence.sentencedAt,
           totalDaysInTerm = calculation.numberOfDaysToSentenceExpiryDate,
           totalDaysMTD = calculation.numberOfDaysToDeterminateReleaseDate,
@@ -103,16 +111,6 @@ class YjpResultTranslator {
     )
   }
 
-  /**
-   * The input sentence a term starts from. The mapper sets each engine sentence's sentencedAt to its input's from date,
-   * so a term from consecutive DTOs combined by the engine matches the first DTO in the chain.
-   */
-  private fun inputSentenceFor(request: YjpDtoCalculationRequest, sentencedAt: LocalDate): YjpInputSentence {
-    val input = requireNotNull(request.inputIndividualSentences.firstOrNull { it.from == sentencedAt }) {
-      "No input sentence starts on $sentencedAt"
-    }
-    return YjpInputSentence(from = input.from, durationMonths = input.durationMonths)
-  }
 
   /** One record per adjustment in the request, remand first. The past effective dates are not calculated yet. */
   private fun pastAdjustments(request: YjpDtoCalculationRequest): List<YjpRecordOfAdjustment> = listOfNotNull(
