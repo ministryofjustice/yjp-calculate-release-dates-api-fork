@@ -4,6 +4,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoCalculationRequest
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpDtoSentence
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpRemandAdjustment
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpTaggedBailAdjustment
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpValidationError
 import java.time.LocalDate
 
@@ -23,6 +25,33 @@ class YjpDtoRequestValidatorTest {
     assertThat(validator.validate(request)).containsExactlyInAnyOrder(
       YjpValidationError("dateOfBirth", YjpDtoRequestValidator.DATE_OF_BIRTH_REQUIRED),
       YjpValidationError("erdEligible", YjpDtoRequestValidator.ERD_ELIGIBILITY_REQUIRED),
+    )
+  }
+
+  @Test
+  fun `no sentences gives only the at least one sentence error, skipping the deduction checks`() {
+    // Remand on the sentence date and negative tagged bail would each be an error if there were sentences
+    val request = validRequest().copy(
+      inputIndividualSentences = emptyList(),
+      remandAdjustment = YjpRemandAdjustment(startDate = SENTENCE_DATE),
+      taggedBailAdjustment = YjpTaggedBailAdjustment(days = -1),
+    )
+
+    assertThat(validator.validate(request)).containsExactly(
+      YjpValidationError("inputIndividualSentences", YjpDtoRequestValidator.AT_LEAST_ONE_SENTENCE),
+    )
+  }
+
+  @Test
+  fun `with a sentence, remand on the sentence date and negative tagged bail each give an error`() {
+    val request = validRequest().copy(
+      remandAdjustment = YjpRemandAdjustment(startDate = SENTENCE_DATE),
+      taggedBailAdjustment = YjpTaggedBailAdjustment(days = -1),
+    )
+
+    assertThat(validator.validate(request)).containsExactlyInAnyOrder(
+      YjpValidationError("remandAdjustment.startDate", YjpDtoRequestValidator.REMAND_START_NOT_BEFORE_SENTENCE),
+      YjpValidationError("taggedBailAdjustment.days", YjpDtoRequestValidator.INVALID_TAGGED_BAIL_DAYS),
     )
   }
 
