@@ -44,6 +44,90 @@ class YjpDtoCalculationControllerIntTest : IntegrationTestBase() {
   }
 
   @Test
+  fun `the response has the terms before adjustments, the adjustments, and the dates after adjustments`() {
+    val body = post(ELEVEN_MONTHS_15_DAYS_REMAND_4_DAYS_TAGGED_BAIL, roles = listOf(YJP_ROLE)).expectStatus().isOk.json()
+    println("YJP DTO response: ${objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(body)}")
+
+    assertThat(body.fieldNames().asSequence().toList()).containsExactlyInAnyOrder(
+      "calculatedTerms",
+      "adjustments",
+      "effectiveDates",
+      "etd",
+      "ltd",
+      "erd",
+      "unusedAdjustmentDays",
+    )
+    assertThat(body["unusedAdjustmentDays"].asInt()).isEqualTo(0)
+
+    val term = body["calculatedTerms"][0]
+    assertThat(term.fieldNames().asSequence().toList()).containsExactlyInAnyOrder(
+      "inputSentence",
+      "totalDaysInTerm",
+      "totalDaysMTD",
+      "sled",
+      "mtd",
+    )
+    assertThat(term["inputSentence"]["from"].asText()).isEqualTo("2026-06-29")
+    assertThat(term["inputSentence"]["durationMonths"].asInt()).isEqualTo(11)
+    assertThat(term["totalDaysInTerm"].asInt()).isEqualTo(334)
+    assertThat(term["totalDaysMTD"].asInt()).isEqualTo(167)
+    assertThat(term["sled"]["data"].asText()).isEqualTo("2027-05-28")
+    assertThat(term["mtd"]["metadata"]["message"].asText())
+      .isEqualTo("167 days (custodial period) from the beginning of the sentence (29 June 2026)")
+
+    val effective = body["effectiveDates"]
+    assertThat(effective.fieldNames().asSequence().toList()).containsExactlyInAnyOrder(
+      "totalNumberOfRemandAndTaggedBailDays",
+      "sled",
+      "mtd",
+      "TUSED",
+    )
+    assertThat(effective["totalNumberOfRemandAndTaggedBailDays"].asInt()).isEqualTo(19)
+    assertThat(effective["sled"]["data"].asText()).isEqualTo("2027-05-09")
+    assertThat(effective["sled"]["metadata"]["message"].asText()).isEqualTo("28 May 2027 minus 19 days")
+    assertThat(effective["mtd"]["data"].asText()).isEqualTo("2026-11-23")
+    assertThat(effective["mtd"]["metadata"]["status"].asText()).isEqualTo("applied")
+    assertThat(effective["TUSED"].isNull).isTrue()
+  }
+
+  @Test
+  fun `adjustments with remand and tagged bail`() {
+    val body = post(ELEVEN_MONTHS_15_DAYS_REMAND_4_DAYS_TAGGED_BAIL, roles = listOf(YJP_ROLE)).expectStatus().isOk.json()
+
+    val adjustments = body["adjustments"]
+    assertThat(adjustments["remand"]["startDate"].asText()).isEqualTo("2026-06-14")
+    assertThat(adjustments["remand"]["endDate"].asText()).isEqualTo("2026-06-28")
+    assertThat(adjustments["remand"]["days"].asInt()).isEqualTo(15)
+    assertThat(adjustments["taggedBailDays"].asInt()).isEqualTo(4)
+  }
+
+  @Test
+  fun `adjustments with tagged bail only have no remand`() {
+    val body = post(
+      """{"dateOfBirth":"2011-01-01","erdEligible":true,"taggedBailAdjustment":{"name":"taggedBail","days":15},"inputIndividualSentences":[{"from":"2026-06-29","durationMonths":11}]}""",
+      roles = listOf(YJP_ROLE),
+    ).expectStatus().isOk.json()
+
+    assertThat(body["adjustments"].has("remand")).isTrue()
+    assertThat(body["adjustments"]["remand"].isNull).isTrue()
+    assertThat(body["adjustments"]["taggedBailDays"].asInt()).isEqualTo(15)
+    assertThat(body["effectiveDates"]["totalNumberOfRemandAndTaggedBailDays"].asInt()).isEqualTo(15)
+  }
+
+  @Test
+  fun `adjustments with no remand and no tagged bail`() {
+    val body = post(
+      """{"dateOfBirth":"2011-01-01","erdEligible":true,"inputIndividualSentences":[{"from":"2026-06-29","durationMonths":11}]}""",
+      roles = listOf(YJP_ROLE),
+    ).expectStatus().isOk.json()
+
+    assertThat(body["adjustments"]["remand"].isNull).isTrue()
+    assertThat(body["adjustments"]["taggedBailDays"].asInt()).isEqualTo(0)
+    assertThat(body["effectiveDates"]["totalNumberOfRemandAndTaggedBailDays"].asInt()).isEqualTo(0)
+    assertThat(body["effectiveDates"]["sled"]["metadata"]["status"].asText()).isEqualTo("no-adjustments-applied")
+  }
+
+  @Test
   fun `a transfer date with no date has no dayOfWeek, as in the YJP API`() {
     // 6 months: ETD and LTD aren't calculated. Not ERD eligible: the ERD is not_eligible.
     val body = post(
@@ -148,6 +232,11 @@ class YjpDtoCalculationControllerIntTest : IntegrationTestBase() {
     private val ELEVEN_MONTHS_15_DAYS_REMAND_3_DAYS_TAGGED_BAIL = """
       {"offenderName":"Test Child","dateOfBirth":"2011-01-01",
        "remandAdjustment":{"name":"remand","startDate":"2026-06-14"},"taggedBailAdjustment":{"name":"taggedBail","days":3},
+       "erdEligible":true,"inputIndividualSentences":[{"from":"2026-06-29","durationMonths":11}]}
+    """.trimIndent()
+    private val ELEVEN_MONTHS_15_DAYS_REMAND_4_DAYS_TAGGED_BAIL = """
+      {"dateOfBirth":"2011-01-01",
+       "remandAdjustment":{"name":"remand","startDate":"2026-06-14"},"taggedBailAdjustment":{"name":"taggedBail","days":4},
        "erdEligible":true,"inputIndividualSentences":[{"from":"2026-06-29","durationMonths":11}]}
     """.trimIndent()
   }

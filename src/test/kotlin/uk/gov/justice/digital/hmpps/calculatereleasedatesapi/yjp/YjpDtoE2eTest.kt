@@ -42,6 +42,7 @@ class YjpDtoE2eTest : IntegrationTestBase() {
 
     assertThat(KNOWN_DIFFERENCES.keys).describedAs("KNOWN_DIFFERENCES entries with no matching case").isSubsetOf(caseNames)
     assertThat(KNOWN_DIFFERENCES.values.flatMap { it.fields }).describedAs("KNOWN_DIFFERENCES fields that aren't compared").isSubsetOf(fieldNames)
+    assertThat(MOVED_FIELDS.keys).describedAs("MOVED_FIELDS entries that aren't compared").isSubsetOf(fieldNames)
   }
 
   private fun testsFor(fileName: String): List<DynamicTest> = objectMapper.readTree(File("$CASES_FOLDER/$fileName"))
@@ -69,7 +70,11 @@ class YjpDtoE2eTest : IntegrationTestBase() {
     // Pairs of (field, YJP API value, CRDS value). The YJP API always answers 200 for these cases.
     val comparisons = listOf(Triple("HTTP status", "200", httpStatus)) +
       if (httpStatus == "200") {
-        COMPARED_FIELDS.map { (field, path) -> Triple(field, yjpApiValue(yjpApiOutput, path), crdsValue(crdsResponse, path)) }
+        COMPARED_FIELDS.map { (field, path) ->
+          val moved = MOVED_FIELDS[field]
+          val crdsValue = crdsValue(crdsResponse, moved?.crdsPath ?: path) ?: moved?.crdsValueWhenAbsent
+          Triple(field, yjpApiValue(yjpApiOutput, path), crdsValue)
+        }
       } else {
         emptyList()
       }
@@ -118,15 +123,24 @@ class YjpDtoE2eTest : IntegrationTestBase() {
 
   data class KnownDifference(val reason: KnownDifferenceReason, val fields: Set<String>)
 
+  /** Where a compared field is in the CRDS response, when that's not where the YJP API has it. */
+  data class MovedField(val crdsPath: List<String>, val crdsValueWhenAbsent: String? = null)
+
   companion object {
     private const val CASES_FOLDER = "src/test/resources/test_data/yjp"
     private const val YJP_ROLE = "ROLE_CALCULATE_RELEASE_DATES__YOUTH_DTO__RW"
 
     /**
-     * The response fields compared, as (readable name, JSON path). Not compared yet, because the CRDS endpoint doesn't
-     * produce them: effectiveDatesPastAdjustments, unusedAdjustmentDays, TUSED and calculatedTerms[].inputSentence.
+     * The response fields compared, as (readable name, JSON path in the YJP API output). The CRDS response has the field
+     * at the same path unless it's in [MOVED_FIELDS]. Not compared:
+     * - effectiveDatesPastAdjustments: the CRDS response doesn't have it.
+     * - effectiveDates.TUSED: not calculated by either. The YJP API writes 1970-01-01, the CRDS endpoint null.
+     * - adjustments.remand.startDate/endDate and adjustments.taggedBailDays: the YJP API output doesn't have them
+     *   (tagged bail days are only inside effectiveDatesPastAdjustments).
      */
     private val COMPARED_FIELDS: List<Pair<String, List<String>>> = listOf(
+      "input sentence from" to listOf("calculatedTerms", "0", "inputSentence", "from"),
+      "input sentence months" to listOf("calculatedTerms", "0", "inputSentence", "durationMonths"),
       "term days to SLED" to listOf("calculatedTerms", "0", "totalDaysInTerm"),
       "term days to MTD" to listOf("calculatedTerms", "0", "totalDaysMTD"),
       "term SLED" to listOf("calculatedTerms", "0", "sled", "data"),
@@ -157,6 +171,13 @@ class YjpDtoE2eTest : IntegrationTestBase() {
       "ERD message" to listOf("erd", "metadata", "message"),
       "ERD day of week" to listOf("erd", "metadata", "dayOfWeek"),
       "remand days" to listOf("remandPeriodDays"),
+      "unused adjustment days" to listOf("unusedAdjustmentDays"),
+    )
+
+    /** Fields the CRDS response has at a different path from the YJP API output. Field name -> where CRDS has it. */
+    private val MOVED_FIELDS: Map<String, MovedField> = mapOf(
+      // The YJP API writes 0 when there's no remand; the CRDS response has no remand object (adjustments.remand is null)
+      "remand days" to MovedField(listOf("adjustments", "remand", "days"), crdsValueWhenAbsent = "0"),
     )
 
     private val FINAL_SLED = setOf("final SLED", "final SLED day of week")
