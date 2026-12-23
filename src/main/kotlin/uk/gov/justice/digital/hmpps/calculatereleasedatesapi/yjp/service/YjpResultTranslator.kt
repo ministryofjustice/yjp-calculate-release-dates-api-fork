@@ -15,11 +15,9 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpTransf
 import java.time.LocalDate
 
 /**
- * Translates the engine's output into the YJP response shape: the term dates before adjustments, the adjustments,
- * the effective dates after adjustments, and the transfer dates. Every date comes from the engine;
- * [YjpMetadataBuilder] adds the YJP day of the week, status and message around it.
+ * Translates the engine's output into the YJP response shape
  *
- * TODO(yjp): unusedAdjustmentDays and TUSED.
+ * TODO: unusedAdjustmentDays and TUSED dont exist in CRDS calc engine.
  */
 @Component
 class YjpResultTranslator {
@@ -130,10 +128,10 @@ class YjpResultTranslator {
     val mtd = dates[ReleaseDateType.MTD]
 
     val etdDate = dates[ReleaseDateType.ETD]
-    val etd = YjpMetadataBuilder.transferDate(etdDate, etdStatus(etdDate, mtd))
+    val etd = YjpMetadataBuilder.transferDate(etdDate, getTransferStatus(etdDate, TransferDateType.ETD, mtd))
 
     val ltdDate = dates[ReleaseDateType.LTD]
-    val ltd = YjpMetadataBuilder.transferDate(ltdDate, ltdStatus(ltdDate, mtd))
+    val ltd = YjpMetadataBuilder.transferDate(ltdDate, getTransferStatus(ltdDate, TransferDateType.LTD, mtd))
 
     // The engine has no ERD for a DTO. YJP API rule: the ERD is the ETD when eligible.
     val erd = if (erdEligible) etd else YjpMetadataBuilder.transferDate(null, NOT_ELIGIBLE)
@@ -141,22 +139,24 @@ class YjpResultTranslator {
     return TransferDates(etd = etd, ltd = ltd, erd = erd)
   }
 
-  // The engine sets ETD to 1 or 2 months before the MTD, and LTD to 1 or 2 months after it, depending on the sentence
-  // length (SentenceAdjustedCalculationService, BookingExtractionService). We read which one it chose from the dates,
-  // so the length rules live only in the engine.
+  // Restricting larger enum values to just the two transfer types
+  private enum class TransferDateType { ETD, LTD }
 
-  private fun etdStatus(etd: LocalDate?, mtd: LocalDate?): String = when {
-    etd == null || mtd == null -> NOT_CALCULATED
-    etd == mtd.minusMonths(1) -> ONE_MONTH
-    etd == mtd.minusMonths(2) -> TWO_MONTHS
-    else -> NOT_CALCULATED
-  }
+  private fun getTransferStatus(releaseDate: LocalDate?, type: TransferDateType, mtd: LocalDate?): String {
+    if (releaseDate == null || mtd == null) return NOT_CALCULATED
 
-  private fun ltdStatus(ltd: LocalDate?, mtd: LocalDate?): String = when {
-    ltd == null || mtd == null -> NOT_CALCULATED
-    ltd == mtd.plusMonths(1) -> ONE_MONTH
-    ltd == mtd.plusMonths(2) -> TWO_MONTHS
-    else -> NOT_CALCULATED
+    return when (type) {
+      TransferDateType.ETD -> when (releaseDate) {
+        mtd.minusMonths(1) -> ONE_MONTH
+        mtd.minusMonths(2) -> TWO_MONTHS
+        else -> NOT_CALCULATED
+      }
+      TransferDateType.LTD -> when (releaseDate) {
+        mtd.plusMonths(1) -> ONE_MONTH
+        mtd.plusMonths(2) -> TWO_MONTHS
+        else -> NOT_CALCULATED
+      }
+    }
   }
 
   companion object {
