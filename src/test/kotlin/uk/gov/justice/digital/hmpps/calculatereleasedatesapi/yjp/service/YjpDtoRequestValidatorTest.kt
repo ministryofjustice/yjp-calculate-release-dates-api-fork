@@ -23,8 +23,8 @@ class YjpDtoRequestValidatorTest {
     val request = validRequest().copy(dateOfBirth = null, erdEligible = null)
 
     assertThat(validator.validate(request)).containsExactlyInAnyOrder(
-      YjpValidationError("dateOfBirth", YjpDtoRequestValidator.DATE_OF_BIRTH_REQUIRED),
-      YjpValidationError("erdEligible", YjpDtoRequestValidator.ERD_ELIGIBILITY_REQUIRED),
+      YjpValidationError("dateOfBirth", "Enter the child's date of birth"),
+      YjpValidationError("erdEligible", "Select if the child is eligible for early release"),
     )
   }
 
@@ -38,7 +38,7 @@ class YjpDtoRequestValidatorTest {
     )
 
     assertThat(validator.validate(request)).containsExactly(
-      YjpValidationError("inputIndividualSentences", YjpDtoRequestValidator.AT_LEAST_ONE_SENTENCE),
+      YjpValidationError("inputIndividualSentences", "Enter at least one sentence"),
     )
   }
 
@@ -50,8 +50,8 @@ class YjpDtoRequestValidatorTest {
     )
 
     assertThat(validator.validate(request)).containsExactlyInAnyOrder(
-      YjpValidationError("remandAdjustment.startDate", YjpDtoRequestValidator.REMAND_START_NOT_BEFORE_SENTENCE),
-      YjpValidationError("taggedBailAdjustment.days", YjpDtoRequestValidator.INVALID_TAGGED_BAIL_DAYS),
+      YjpValidationError("remandAdjustment.startDate", "Remand start date must be before the sentence date"),
+      YjpValidationError("taggedBailAdjustment.days", "Please provide a valid number of tagged bail days"),
     )
   }
 
@@ -62,9 +62,19 @@ class YjpDtoRequestValidatorTest {
     )
 
     assertThat(validator.validate(request)).containsExactlyInAnyOrder(
-      YjpValidationError("inputIndividualSentences[0].durationMonths", YjpDtoRequestValidator.SENTENCE_LENGTH_OUT_OF_RANGE),
-      YjpValidationError("inputIndividualSentences[3].durationMonths", YjpDtoRequestValidator.SENTENCE_LENGTH_OUT_OF_RANGE),
+      YjpValidationError("inputIndividualSentences[0].durationMonths", "Sentence length must be between 4 and 24 months"),
+      YjpValidationError("inputIndividualSentences[3].durationMonths", "Sentence length must be between 4 and 24 months"),
     )
+  }
+
+  @Test
+  fun `remand starting the day before the sentence and 0 days of tagged bail are accepted`() {
+    val request = validRequest().copy(
+      remandAdjustment = YjpRemandAdjustment(startDate = SENTENCE_DATE.minusDays(1)),
+      taggedBailAdjustment = YjpTaggedBailAdjustment(days = 0),
+    )
+
+    assertThat(validator.validate(request)).isEmpty()
   }
 
   private fun validRequest() = YjpDtoCalculationRequest(
