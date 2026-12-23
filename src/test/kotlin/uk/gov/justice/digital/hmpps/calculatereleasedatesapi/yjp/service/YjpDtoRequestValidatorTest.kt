@@ -77,6 +77,19 @@ class YjpDtoRequestValidatorTest {
     assertThat(validator.validate(request)).isEmpty()
   }
 
+  @Test
+  fun `a DTO sentenced before 28 June 2022 can't have tagged bail, one sentenced on that date can`() {
+    fun withTaggedBailSentencedOn(date: LocalDate) = validRequest().copy(
+      inputIndividualSentences = listOf(YjpDtoSentence(from = date, durationMonths = 6)),
+      taggedBailAdjustment = YjpTaggedBailAdjustment(days = 5),
+    )
+
+    assertThat(validator.validate(withTaggedBailSentencedOn(LocalDate.of(2022, 6, 27)))).containsExactly(
+      YjpValidationError("inputIndividualSentences[0].from", "A DTO sentenced before 28 June 2022 can't have remand or tagged bail"),
+    )
+    assertThat(validator.validate(withTaggedBailSentencedOn(LocalDate.of(2022, 6, 28)))).isEmpty()
+  }
+
   private fun validRequest() = YjpDtoCalculationRequest(
     dateOfBirth = LocalDate.of(2011, 1, 1),
     erdEligible = true,
