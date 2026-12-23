@@ -2,10 +2,9 @@ package uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.validat
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.adjustmentsapi.model.AdjustmentDto
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.enumerations.SentenceType
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.CalculationSourceData
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.model.external.SentenceCalculationType
-import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.ImportantDates.PCSC_COMMENCEMENT_DATE
+import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.service.isPrePcscDtoWithDeductions
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.ValidationCode
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.ValidationMessage
 import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.validation.ValidationOrder
@@ -18,12 +17,14 @@ class PrePcscDtoAdjustmentValidator : PreCalculationSourceDataValidator {
     val adjustments = mutableSetOf<String>()
     val remandAndTaggedBail = getRemandAndTaggedBail(sourceData)
 
+    // Every adjustment in this list is remand or tagged bail
     remandAndTaggedBail.forEach { adjustment ->
       val sentence = sourceData.sentenceAndOffences.firstOrNull { it.sentenceSequence == adjustment.sentenceSequence }
       if (sentence != null &&
-        SentenceCalculationType.from(sentence.sentenceCalculationType).sentenceType == SentenceType.DetentionAndTrainingOrder &&
-        sentence.sentenceDate.isBefore(
-          PCSC_COMMENCEMENT_DATE,
+        isPrePcscDtoWithDeductions(
+          sentenceType = SentenceCalculationType.from(sentence.sentenceCalculationType).sentenceType,
+          sentenceDate = sentence.sentenceDate,
+          hasRemandOrTaggedBail = true,
         )
       ) {
         adjustments.add(adjustment.type)
