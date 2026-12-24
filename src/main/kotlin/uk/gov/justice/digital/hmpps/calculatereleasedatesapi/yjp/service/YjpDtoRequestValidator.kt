@@ -18,6 +18,7 @@ class YjpDtoRequestValidator {
 
   fun validate(request: YjpDtoCalculationRequest): List<YjpValidationError> = requiredFieldErrors(request) + sentenceErrors(request)
 
+  // offenderName is optional and ignored: it's accepted only for YJP API compatibility
   private fun requiredFieldErrors(request: YjpDtoCalculationRequest): List<YjpValidationError> {
     val errors = mutableListOf<YjpValidationError>()
     if (request.dateOfBirth == null) {
@@ -34,7 +35,7 @@ class YjpDtoRequestValidator {
     if (terms.isEmpty()) {
       return listOf(YjpValidationError("inputIndividualSentences", AT_LEAST_ONE_SENTENCE))
     }
-    return termErrors(terms) + deductionErrors(request)
+    return termErrors(terms) + adjustmentErrors(request)
   }
 
   private fun termErrors(terms: List<YjpDtoSentence>): List<YjpValidationError> {
@@ -52,8 +53,8 @@ class YjpDtoRequestValidator {
     return errors
   }
 
-  // Deductions are linked to the first term (see YjpRequestDeductions.kt)
-  private fun deductionErrors(request: YjpDtoCalculationRequest): List<YjpValidationError> {
+  // Remand and tagged bail are linked to the first term (see YjpRequestDeductions.kt)
+  private fun adjustmentErrors(request: YjpDtoCalculationRequest): List<YjpValidationError> {
     val errors = mutableListOf<YjpValidationError>()
     val firstTerm = request.firstTerm()
     // Remand was given but has no days: it starts on or after the sentence date

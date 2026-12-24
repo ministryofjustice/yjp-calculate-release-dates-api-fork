@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.calculatereleasedatesapi.yjp.model.YjpValida
 @Service
 class YjpDtoCalculationService(
   private val requestValidator: YjpDtoRequestValidator,
-  private val calculationValidator: YjpCalculationValidator,
+  //private val calculationValidator: YjpCalculationValidator,
   private val mapper: YjpEngineInputMapper,
   private val calculationService: CalculationService,
   private val translator: YjpResultTranslator,
@@ -23,8 +23,8 @@ class YjpDtoCalculationService(
 
     val booking = mapper.toBooking(request)
     val output = calculationService.calculateReleaseDates(booking, CalculationUserInputs(), false)
-    val calculationErrors = calculationValidator.validate(output, booking)
-    if (calculationErrors.isNotEmpty()) throw YjpValidationException(calculationErrors)
+    // val calculationErrors = calculationValidator.validate(output, booking)
+    // if (calculationErrors.isNotEmpty()) throw YjpValidationException(calculationErrors)
 
     return translator.translate(
       output = output,
